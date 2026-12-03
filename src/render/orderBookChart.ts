@@ -290,7 +290,7 @@ export class OrderBookDepthRenderer {
 
     const safeSpread = Number.isFinite(spreadTicks) ? spreadTicks : 0;
     const text = withdrawn
-      ? truncateLabel(copy.events.MM_WITHDRAW, 24)
+      ? copy.eventBadges?.MM_WITHDRAW ?? truncateLabel(copy.events.MM_WITHDRAW, 24)
       : `Spread: ${(safeSpread / PRICE_SCALE).toFixed(1)}`;
     ctx.fillStyle = withdrawn ? '#FFFFFF' : CANVAS_THEME.border;
     ctx.font = monoFont(
