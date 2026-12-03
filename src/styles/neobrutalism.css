@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* ============================================================
+ * Neobrutalism 视觉令牌（DESIGN.md §5.1）
+ * 高对比纯黑粗边框 + 无模糊硬偏移阴影 + 高饱和色块
+ * ============================================================ */
+:root {
+  --background: #f4f0e6;           /* 暖纸感米白画布底色 */
+  --secondary-background: #ffffff; /* 卡片/图表面板纯白底色 */
+  --foreground: #000000;           /* 主文字纯黑 */
+  --main: #ffdc58;                 /* 主强调色：电光黄 */
+  --main-foreground: #000000;
+  --accent-blue: #60a5fa;          /* 套利 / NAV 净值天蓝 */
+  --accent-green: #4ade80;         /* 买盘 / 正常阀门薄荷绿 */
+  --accent-red: #ff6b6b;           /* 卖盘 / 溢价告警 / 熔断珊瑚红 */
+  --accent-violet: #c084fc;        /* 摩擦 / 交易税紫 */
+  --border: #000000;
+  --ring: #000000;
+  --radius-base: 6px;
+  --box-shadow-x: 4px;
+  --box-shadow-y: 4px;
+  --shadow: var(--box-shadow-x) var(--box-shadow-y) 0px 0px var(--border);
+}
+
+/* Tailwind CSS v4 主题映射：让 bg-main / border-border / shadow-shadow 等工具类生效 */
+@theme inline {
+  --color-bg: var(--background);
+  --color-secondary-background: var(--secondary-background);
+  --color-foreground: var(--foreground);
+  --color-main: var(--main);
+  --color-main-foreground: var(--main-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-green: var(--accent-green);
+  --color-accent-red: var(--accent-red);
+  --color-accent-violet: var(--accent-violet);
+  --shadow-shadow: var(--shadow);
+  --radius-base: var(--radius-base);
+  --spacing-boxShadowX: var(--box-shadow-x);
+  --spacing-boxShadowY: var(--box-shadow-y);
+}
+
+/* ============================================================
+ * 基础排版
+ * ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family:
+    'Inter',
+    'JetBrains Mono',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  font-weight: 500;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ============================================================
+ * .nb-slider：Neobrutalism 自定义 <input type="range">
+ * 粗黑轨道边框 + 方形高对比度滑块手柄 + 硬阴影，跨浏览器一致
+ * ============================================================ */
+.nb-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  background-color: var(--secondary-background);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  box-shadow: 2px 2px 0px 0px var(--border);
+  cursor: pointer;
+  outline: none;
+}
+
+.nb-slider:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.nb-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: 2px 2px 0px 0px var(--border);
+}
+
+/* WebKit / Blink */
+.nb-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -6px;
+  background-color: var(--main);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  box-shadow: 3px 3px 0px 0px var(--border);
+  cursor: grab;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.nb-slider:active:not(:disabled)::-webkit-slider-thumb {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+  cursor: grabbing;
+}
+
+/* Firefox */
+.nb-slider::-moz-range-track {
+  height: 10px;
+  background-color: var(--secondary-background);
+  border: 0;
+  border-radius: 0;
+}
+
+.nb-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background-color: var(--main);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  box-shadow: 3px 3px 0px 0px var(--border);
+  cursor: grab;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.nb-slider:active:not(:disabled)::-moz-range-thumb {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+  cursor: grabbing;
+}
