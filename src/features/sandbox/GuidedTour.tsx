@@ -92,7 +92,7 @@ function buildSteps(perspective: PerspectiveId): TourStep[] {
         {
           colorClass: 'bg-accent-green',
           text: isFinance
-            ? 'AP 套利额度：归零变红 = QDII 限额锁死，再高溢价也没人能平抑'
+            ? 'AP 外汇套利额度（QDII 换汇配额）：机构按净值原价进货压回高价的配额；归零变红 = 暂停申购断供，再高溢价也没人压得住'
             : '商城限购补货量：归零变红 = 官方限购卖光，拍卖行黄牛价再高也没人能压住',
         },
       ],

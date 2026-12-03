@@ -31,7 +31,7 @@ export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
     sliders: {
       arbValve: {
         label: 'AP 外汇套利额度',
-        hint: '额度见底时申赎套利停摆，溢价再高也没人平抑',
+        hint: 'QDII 换汇配额：有额度时机构可按净值原价申购压回高价；归零即断供，溢价失控',
         infiniteText: '∞ 无限额度',
         lockedText: '额度锁死',
       },
@@ -79,7 +79,7 @@ export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
       inventory:
         '做市商手头囤积的多空净仓位。冲向两端红线(±32)时会触发风控撤单，导致盘口瞬间抽空闪崩。',
       arbValve:
-        'AP 申赎套利的剩余额度。额度归零变红后，ETF 退化为封闭式基金，场内溢价会持续失控。',
+        '基金公司换汇出海买美股的剩余配额（QDII 额度）。有额度时，机构（AP）会按净值原价进货卖到场内把高价压回去；归零变红=暂停申购断供，ETF 退化为封闭盘，场内溢价持续失控。',
     },
   },
   game: {
