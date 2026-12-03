@@ -38,6 +38,8 @@ export interface UseSimulationResult {
     value: SimulationParams[K],
   ) => void;
   togglePlay: () => void;
+  setRunning: (nextRunning: boolean) => void;
+  stepOnce: () => void;
   reset: () => void;
   setSpeed: (speed: SpeedMultiplier) => void;
   injectShock: (deltaTicks: number) => void;
@@ -237,12 +239,11 @@ export function useSimulation(): UseSimulationResult {
     [],
   );
 
-  const togglePlay = useCallback((): void => {
+  const setRunning = useCallback((next: boolean): void => {
     const client = clientRef.current;
-    if (!client) {
+    if (!client || runningRef.current === next) {
       return;
     }
-    const next = !runningRef.current;
     runningRef.current = next;
     setRunningState(next);
     if (next) {
@@ -250,6 +251,23 @@ export function useSimulation(): UseSimulationResult {
     } else {
       client.pause();
     }
+  }, []);
+
+  const togglePlay = useCallback((): void => {
+    setRunning(!runningRef.current);
+  }, [setRunning]);
+
+  const stepOnce = useCallback((): void => {
+    const client = clientRef.current;
+    if (!client) {
+      return;
+    }
+    if (runningRef.current) {
+      runningRef.current = false;
+      setRunningState(false);
+      client.pause();
+    }
+    client.stepOnce();
   }, []);
 
   /** 同种子重置；残影保留，便于单变量对照。 */
@@ -305,6 +323,8 @@ export function useSimulation(): UseSimulationResult {
     loadScenario,
     updateParam,
     togglePlay,
+    setRunning,
+    stepOnce,
     reset,
     setSpeed,
     injectShock,

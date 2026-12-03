@@ -62,6 +62,25 @@ export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
       LIQUIDITY_EXHAUSTED:
         '盘口买盘被吃穿，流动性彻底枯竭',
     },
+    eventBadges: {
+      ARB_QUOTA_DEPLETED: '额度耗尽!',
+      MM_WITHDRAW: '做市商撤单!',
+      VALUE_SHOCK: '外盘跳变!',
+    },
+    chartHints: {
+      price: '黑线=市场价 · 蓝虚线=真实净值 · 冒红=溢价买贵了',
+      orderBook: '上红卖单 / 下绿买单 · 深色是做市商撑盘',
+    },
+    kpiHelp: {
+      premium:
+        '场内成交价高出外部真实净值(NAV)的百分比。正常应贴近 0%；一旦超过 ±1.5% 变红，说明套利压不住价格了。',
+      spread:
+        '卖一与买一之间的缝隙（即刻买卖的交易成本）。下方累计 Sink 是被手续费永久回收的资金总额。',
+      inventory:
+        '做市商手头囤积的多空净仓位。冲向两端红线(±32)时会触发风控撤单，导致盘口瞬间抽空闪崩。',
+      arbValve:
+        'AP 申赎套利的剩余额度。额度归零变红后，ETF 退化为封闭式基金，场内溢价会持续失控。',
+    },
   },
   game: {
     id: 'game',
@@ -117,6 +136,25 @@ export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
         '版本补丁估值跳变，装备真实价值瞬间重定价',
       LIQUIDITY_EXHAUSTED:
         '交易行收购单被吃穿，流动性彻底枯竭',
+    },
+    eventBadges: {
+      ARB_QUOTA_DEPLETED: '航道断供!',
+      MM_WITHDRAW: '大商撤单!',
+      VALUE_SHOCK: '补丁跳变!',
+    },
+    chartHints: {
+      price: '黑线=交易行价 · 蓝虚线=补丁真实值 · 冒红=溢价虚高',
+      orderBook: '上红出售 / 下绿收购 · 深色是囤货大商挂单',
+    },
+    kpiHelp: {
+      premium:
+        '前线交易行价格高出真实补丁估值的百分比。超过 ±1.5% 变红，说明搬砖商已经拉不住虚高价格了。',
+      spread:
+        '最低出售价与最高收购价的差价。下方累计 Sink 是交易行税从游戏世界永久回收的金币总量。',
+      inventory:
+        '囤货大商手里的净压货量。冲向红线(±32)时大商怕版本崩盘会直接撤单跑路，引发盘口闪崩。',
+      arbValve:
+        '跨星域运货的剩余航道运力。运力归零变红即航道封锁，前线交易行价格彻底脱锚。',
     },
   },
 };

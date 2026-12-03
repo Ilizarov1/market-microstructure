@@ -171,7 +171,7 @@ describe('Simulation（M2b 主仿真器）', () => {
       informedRatio: 0.08,
       buyBias: 0.58,
       seed: 42,
-      ticksPerSecond: 30,
+      ticksPerSecond: 6,
     });
 
     const simulation = new Simulation();

@@ -101,10 +101,10 @@ export class PriceNavChartRenderer {
     const domainSpan = Math.max(1e-6, domain.maxTick - domain.minTick);
 
     const plot: PlotRect = {
-      left: Math.min(10, Math.max(0, width - 2)),
-      top: Math.min(36, Math.max(0, height - 2)),
-      right: Math.max(1, width - 58),
-      bottom: Math.max(1, height - 22),
+      left: Math.min(12, Math.max(0, width - 2)),
+      top: Math.min(44, Math.max(0, height - 2)),
+      right: Math.max(1, width - 68),
+      bottom: Math.max(1, height - 24),
       width: 1,
       height: 1,
     };
@@ -142,6 +142,7 @@ export class PriceNavChartRenderer {
     this.drawGhost(ctx, geometry, ghost, copy);
     this.drawNavLine(ctx, geometry, series);
     this.drawPriceAndWicks(ctx, geometry, series);
+    this.drawRightAxisCallouts(ctx, geometry, series, width);
     this.drawEventSigns(ctx, geometry, frame.recentEvents, copy);
     this.drawLegend(ctx, geometry, copy);
   }
@@ -194,7 +195,7 @@ export class PriceNavChartRenderer {
     ctx.restore();
 
     ctx.save();
-    ctx.font = monoFont(11);
+    ctx.font = monoFont(12, 'bold ');
     ctx.fillStyle = CANVAS_THEME.border;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
@@ -202,7 +203,7 @@ export class PriceNavChartRenderer {
     for (let row = 0; row <= GRID_ROWS; row += 1) {
       const y = plot.top + (plot.height * row) / GRID_ROWS;
       const tick = domain.maxTick - (span * row) / GRID_ROWS;
-      ctx.fillText(formatTickPrice(tick), width - 6, y);
+      ctx.fillText(formatTickPrice(tick), width - 8, y);
     }
     ctx.restore();
   }
@@ -323,11 +324,11 @@ export class PriceNavChartRenderer {
     ctx.restore();
 
     ctx.save();
-    ctx.font = monoFont(10);
+    ctx.font = monoFont(12, 'bold ');
     ctx.fillStyle = CANVAS_THEME.ghostLine;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillText(truncateLabel(ghost.label || copy.ghostLabel, 18), plot.right, 13);
+    ctx.fillText(truncateLabel(ghost.label || copy.ghostLabel, 18), plot.right, 20);
     ctx.restore();
   }
 
@@ -401,10 +402,68 @@ export class PriceNavChartRenderer {
     const finalX = xForPoint(finalPoint);
     const finalY = yFor(finalPoint.closeTick);
     ctx.beginPath();
-    ctx.arc(finalX, finalY, 3, 0, TAU);
+    ctx.arc(finalX, finalY, 4, 0, TAU);
     ctx.fillStyle = CANVAS_THEME.priceLine;
     ctx.fill();
     ctx.restore();
+  }
+
+  // Layer 6.5: right-axis live price & NAV callout pills -------------------
+
+  private drawRightAxisCallouts(
+    ctx: CanvasRenderingContext2D,
+    geometry: RenderGeometry,
+    series: OhlcPoint[],
+    width: number,
+  ): void {
+    if (series.length === 0) return;
+    const { plot, yFor } = geometry;
+    const last = series[series.length - 1];
+    const pillW = Math.max(48, width - plot.right - 6);
+    const pillH = 20;
+    const pillX = plot.right + 4;
+
+    const clampY = (rawY: number): number =>
+      Math.max(plot.top + pillH / 2, Math.min(plot.bottom - pillH / 2, rawY));
+
+    const navY = clampY(yFor(last.navTick));
+    let priceY = clampY(yFor(last.closeTick));
+    // 防止两个实时价格胶囊完全重叠
+    if (Math.abs(priceY - navY) < pillH + 2) {
+      priceY =
+        priceY <= navY
+          ? Math.max(plot.top + pillH / 2, navY - pillH - 2)
+          : Math.min(plot.bottom - pillH / 2, navY + pillH + 2);
+    }
+
+    const drawPill = (
+      centerY: number,
+      bg: string,
+      fg: string,
+      text: string,
+    ): void => {
+      const top = centerY - pillH / 2;
+      ctx.save();
+      ctx.fillStyle = bg;
+      ctx.fillRect(pillX, top, pillW, pillH);
+      ctx.strokeStyle = CANVAS_THEME.border;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pillX, top, pillW, pillH);
+      ctx.fillStyle = fg;
+      ctx.font = monoFont(11, 'bold ');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, pillX + pillW / 2, centerY);
+      ctx.restore();
+    };
+
+    drawPill(navY, CANVAS_THEME.navLine, '#FFFFFF', formatTickPrice(last.navTick));
+    drawPill(
+      priceY,
+      CANVAS_THEME.priceLine,
+      CANVAS_THEME.highlightYellow,
+      formatTickPrice(last.closeTick),
+    );
   }
 
   // Layer 7: event signs ----------------------------------------------------
@@ -425,54 +484,79 @@ export class PriceNavChartRenderer {
     );
     if (visible.length === 0) return;
 
-    let row = 0;
-    for (const event of visible) {
+    // 限制同时展示最近 6 个清晰标牌，防止密集堆叠遮挡曲线
+    const shown = visible.slice(-6);
+    const occupiedPerRow: number[] = [-Infinity, -Infinity, -Infinity];
+    const signHeight = 25;
+
+    for (const event of shown) {
       const anchorX = Math.min(
         plot.right - 2,
         Math.max(plot.left + 2, xForTick(event.tick)),
       );
-      const label = truncateLabel(copy.events[event.kind] ?? '', 9);
-      const signWidth = Math.min(
-        122,
-        Math.max(58, Array.from(label).length * 11 + 14),
-      );
-      const signHeight = 16;
-      const signX = Math.max(
-        plot.left + 2,
-        Math.min(plot.right - signWidth - 2, anchorX - signWidth / 2),
-      );
-      const signY = plot.top + 4 + (row % 3) * (signHeight + 4);
-      row += 1;
+      const label =
+        copy.eventBadges?.[event.kind] ??
+        truncateLabel(copy.events[event.kind] ?? '', 10);
 
-      const danger = event.kind !== 'ARB_QUOTA_DEPLETED';
       ctx.save();
-      ctx.fillStyle = danger
-        ? CANVAS_THEME.askMm
-        : CANVAS_THEME.highlightYellow;
+      ctx.font = monoFont(12, 'bold ');
+      const measured = ctx.measureText(label).width;
+      const estimatedMin = Array.from(label).length * 13;
+      const signWidth = Math.max(76, Math.ceil(Math.max(measured, estimatedMin)) + 18);
+      const signX = Math.max(
+        plot.left + 4,
+        Math.min(plot.right - signWidth - 4, anchorX - signWidth / 2),
+      );
+
+      // 自动寻找不碰撞的行槽（最多 3 层）
+      let rowIndex = 0;
+      for (let candidate = 0; candidate < occupiedPerRow.length; candidate += 1) {
+        if (signX >= occupiedPerRow[candidate] + 6) {
+          rowIndex = candidate;
+          break;
+        }
+        rowIndex = candidate;
+      }
+      occupiedPerRow[rowIndex] = signX + signWidth;
+      const signY = plot.top + 6 + rowIndex * (signHeight + 6);
+
+      const isQuota = event.kind === 'ARB_QUOTA_DEPLETED';
+      const isShock = event.kind === 'VALUE_SHOCK';
+      const fillBg = isQuota
+        ? CANVAS_THEME.highlightYellow
+        : isShock
+          ? CANVAS_THEME.navLine
+          : CANVAS_THEME.askMm;
+      const textFg = isQuota ? CANVAS_THEME.border : '#FFFFFF';
+
+      // 硬偏移阴影（Neobrutalism 质感）
+      ctx.fillStyle = CANVAS_THEME.border;
+      ctx.fillRect(signX + 2, signY + 2, signWidth, signHeight);
+
+      ctx.fillStyle = fillBg;
       ctx.fillRect(signX, signY, signWidth, signHeight);
       ctx.strokeStyle = CANVAS_THEME.border;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.strokeRect(signX, signY, signWidth, signHeight);
 
       ctx.beginPath();
-      ctx.moveTo(anchorX, signY + signHeight);
+      ctx.moveTo(anchorX, signY + signHeight + 2);
       ctx.lineTo(anchorX, plot.bottom);
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([2, 4]);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = CANVAS_THEME.border;
-      ctx.font = monoFont(10);
+      ctx.fillStyle = textFg;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, signX + signWidth / 2, signY + signHeight / 2);
+      ctx.fillText(label, signX + signWidth / 2, signY + signHeight / 2 + 0.5);
       ctx.restore();
     }
   }
 
-  // Layer 8: compact legend -------------------------------------------------
+  // Layer 8: readable legend ------------------------------------------------
 
   private drawLegend(
     ctx: CanvasRenderingContext2D,
@@ -481,27 +565,50 @@ export class PriceNavChartRenderer {
   ): void {
     const { plot } = geometry;
     const items = [
-      { color: CANVAS_THEME.priceLine, label: copy.priceSeriesLabel },
-      { color: CANVAS_THEME.navLine, label: copy.navSeriesLabel },
-      { color: CANVAS_THEME.corridorFill, label: copy.corridorLabel },
+      { color: CANVAS_THEME.priceLine, label: copy.priceSeriesLabel, dashed: false },
+      { color: CANVAS_THEME.navLine, label: copy.navSeriesLabel, dashed: true },
+      { color: CANVAS_THEME.corridorFill, label: copy.corridorLabel, dashed: false },
+      { color: CANVAS_THEME.premiumFill, label: '溢价区', dashed: false },
+      { color: CANVAS_THEME.discountFill, label: '折价区', dashed: false },
     ];
 
     ctx.save();
-    ctx.font = monoFont(10);
+    ctx.font = monoFont(12, 'bold ');
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     let cursorX = plot.left;
+    const centerY = 20;
+
     for (const item of items) {
-      const label = truncateLabel(item.label, 8);
-      ctx.fillStyle = item.color;
-      ctx.fillRect(cursorX, 10, 12, 6);
-      ctx.strokeStyle = CANVAS_THEME.border;
-      ctx.lineWidth = 1;
-      ctx.setLineDash([]);
-      ctx.strokeRect(cursorX + 0.5, 10.5, 12, 6);
+      const label = item.label;
+      const textWidth = Math.max(
+        ctx.measureText(label).width,
+        Array.from(label).length * 10,
+      );
+      if (cursorX + 18 + textWidth > plot.right - 90) {
+        break;
+      }
+
+      if (item.dashed) {
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cursorX, centerY);
+        ctx.lineTo(cursorX + 16, centerY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        ctx.fillStyle = item.color;
+        ctx.fillRect(cursorX, centerY - 5, 14, 10);
+        ctx.strokeStyle = CANVAS_THEME.border;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cursorX, centerY - 5, 14, 10);
+      }
+
       ctx.fillStyle = CANVAS_THEME.border;
-      ctx.fillText(label, cursorX + 16, 13);
-      cursorX += 16 + Array.from(label).length * 8 + 14;
+      ctx.fillText(label, cursorX + 20, centerY + 0.5);
+      cursorX += 20 + textWidth + 16;
     }
     ctx.restore();
   }

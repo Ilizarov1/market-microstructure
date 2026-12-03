@@ -102,12 +102,16 @@ export function OrderBookPanel({
   }, [copy]);
 
   return (
-    <Card className="flex min-h-0 flex-col overflow-hidden">
+    <Card data-tour="orderbook" className="flex min-h-0 flex-col overflow-hidden">
       <CardHeader className="flex-row items-center justify-between gap-2 px-3 py-2">
-        <CardTitle className="text-sm">{copy.orderBookTitle}</CardTitle>
-        <Badge variant="neutral" className="font-mono text-[10px] text-foreground/60">
-          L2
-        </Badge>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <CardTitle className="truncate text-sm">{copy.orderBookTitle}</CardTitle>
+          {copy.chartHints?.orderBook ? (
+            <span className="truncate text-[11px] leading-tight font-medium text-foreground/65">
+              {copy.chartHints.orderBook}
+            </span>
+          ) : null}
+        </div>
       </CardHeader>
 
       <CardContent className="relative flex min-h-0 flex-1 p-0">

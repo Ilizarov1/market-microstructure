@@ -7,7 +7,7 @@ export interface OrderBookRenderInput {
   copy: PerspectiveCopy;
 }
 
-const VISIBLE_LEVELS = 10;
+const VISIBLE_LEVELS = 7;
 const DANGER_RED = '#FF6B6B';
 
 function truncateLabel(text: string, maxChars: number): string {
@@ -64,9 +64,9 @@ export class OrderBookDepthRenderer {
     const metrics = frame.metrics;
     const { width, height } = this;
 
-    const pad = 8;
-    const headerHeight = Math.max(14, Math.min(24, height * 0.09));
-    const bandHeight = Math.max(18, Math.min(30, height * 0.08));
+    const pad = 10;
+    const headerHeight = Math.max(20, Math.min(26, height * 0.08));
+    const bandHeight = Math.max(26, Math.min(34, height * 0.1));
     const bodyHeight = Math.max(2, height - headerHeight - bandHeight);
     const halfHeight = bodyHeight / 2;
     const rowHeight = halfHeight / VISIBLE_LEVELS;
@@ -79,11 +79,11 @@ export class OrderBookDepthRenderer {
       ...bids.map((level) => level.totalQty),
     );
 
-    const priceColumnWidth = Math.min(70, width * 0.24);
-    const qtyColumnWidth = Math.min(64, width * 0.2);
+    const priceColumnWidth = Math.min(72, width * 0.24);
+    const qtyColumnWidth = Math.min(54, width * 0.18);
     const barLeft = pad + priceColumnWidth;
     const barMaxWidth = Math.max(1, width - pad * 2 - priceColumnWidth - qtyColumnWidth);
-    const rowFont = Math.max(8, Math.min(11, Math.floor(rowHeight * 0.62)));
+    const rowFont = Math.max(11, Math.min(13, Math.floor(rowHeight * 0.62)));
 
     this.drawBackground(ctx, width, height);
 
@@ -152,7 +152,7 @@ export class OrderBookDepthRenderer {
       width,
       headerHeight,
       pad,
-      fontPx: Math.max(9, Math.min(11, Math.floor(headerHeight * 0.58))),
+      fontPx: Math.max(11, Math.min(12, Math.floor(headerHeight * 0.55))),
     });
   }
 
@@ -206,7 +206,7 @@ export class OrderBookDepthRenderer {
       ? Math.min(barWidth, barWidth * (Math.max(0, level.mmQty) / totalQty))
       : 0;
     const otherWidth = Math.max(0, barWidth - mmWidth);
-    const barHeight = Math.max(2, Math.min(14, rowHeight - 3));
+    const barHeight = Math.max(4, Math.min(18, rowHeight - 4));
     const barY = rowY + (rowHeight - barHeight) / 2;
 
     if (barWidth > 0) {
@@ -220,7 +220,7 @@ export class OrderBookDepthRenderer {
       ctx.strokeRect(barLeft, barY, barWidth, barHeight);
     }
 
-    ctx.font = monoFont(rowFont);
+    ctx.font = monoFont(rowFont, 'bold ');
     ctx.textBaseline = 'middle';
     ctx.fillStyle = CANVAS_THEME.border;
     ctx.textAlign = 'left';
@@ -277,9 +277,9 @@ export class OrderBookDepthRenderer {
     const text = withdrawn
       ? truncateLabel(copy.events.MM_WITHDRAW, 24)
       : `Spread: ${(safeSpread / PRICE_SCALE).toFixed(1)}`;
-    ctx.fillStyle = CANVAS_THEME.border;
+    ctx.fillStyle = withdrawn ? '#FFFFFF' : CANVAS_THEME.border;
     ctx.font = monoFont(
-      Math.max(9, Math.min(12, Math.floor(bandHeight * 0.46))),
+      Math.max(12, Math.min(14, Math.floor(bandHeight * 0.48))),
       'bold ',
     );
     ctx.textAlign = 'center';
@@ -350,14 +350,11 @@ export class OrderBookDepthRenderer {
     ctx.fillStyle = CANVAS_THEME.border;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText(truncateLabel(copy.orderBookTitle, 16), pad, headerHeight / 2);
+    ctx.fillText('价格', pad, headerHeight / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText(`上${copy.askLabel} · 下${copy.bidLabel}`, width / 2, headerHeight / 2);
     ctx.textAlign = 'right';
-    ctx.font = monoFont(Math.max(8, fontPx - 1));
-    ctx.fillText(
-      `${copy.askLabel} / ${copy.bidLabel}`,
-      width - pad,
-      headerHeight / 2,
-    );
+    ctx.fillText('挂单量', width - pad, headerHeight / 2);
     ctx.restore();
   }
 }

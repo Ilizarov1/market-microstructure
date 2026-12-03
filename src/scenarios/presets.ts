@@ -14,7 +14,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
       informedRatio: 0.06,
       buyBias: 0.66,
       seed: 101,
-      ticksPerSecond: 30,
+      ticksPerSecond: 6,
     },
     copy: {
       finance: {
@@ -40,7 +40,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
       informedRatio: 0.08,
       buyBias: 0.62,
       seed: 202,
-      ticksPerSecond: 30,
+      ticksPerSecond: 6,
     },
     copy: {
       finance: {
@@ -66,7 +66,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
       informedRatio: 0.45,
       buyBias: 0.52,
       seed: 303,
-      ticksPerSecond: 30,
+      ticksPerSecond: 6,
     },
     scheduledShock: { atTick: 45, deltaTicks: -45 },
     copy: {
@@ -93,7 +93,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
       informedRatio: 0.1,
       buyBias: 0.58,
       seed: 42,
-      ticksPerSecond: 30,
+      ticksPerSecond: 6,
     },
     copy: {
       finance: {

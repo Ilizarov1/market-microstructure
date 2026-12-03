@@ -20,7 +20,7 @@ export const DEFAULT_SIMULATION_PARAMS: SimulationParams = {
   informedRatio: 0.08,
   buyBias: 0.58,
   seed: 42,
-  ticksPerSecond: 30,
+  ticksPerSecond: 6,
 };
 
 function clamp(value: number, min: number, max: number): number {

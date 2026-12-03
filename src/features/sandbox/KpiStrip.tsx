@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { HelpCircle } from 'lucide-react';
 import type { PerspectiveCopy, SimulationMetrics } from '@/types';
 import { PRICE_SCALE } from '@/types';
 import { Badge, Card, Progress } from '@/components/neobrutalism';
@@ -5,6 +7,46 @@ import { Badge, Card, Progress } from '@/components/neobrutalism';
 export interface KpiStripProps {
   metrics: SimulationMetrics | null;
   copy: PerspectiveCopy;
+}
+
+function KpiHelpTip({
+  label,
+  text,
+  align = 'left',
+}: {
+  label: string;
+  text?: string;
+  align?: 'left' | 'right';
+}) {
+  const [open, setOpen] = useState(false);
+  if (!text) return null;
+  return (
+    <span
+      className="relative inline-flex shrink-0"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label={`${label}说明`}
+        onClick={() => setOpen((v) => !v)}
+        onBlur={() => setOpen(false)}
+        className="inline-flex size-4 items-center justify-center rounded-full text-foreground/50 transition-colors hover:text-foreground"
+      >
+        <HelpCircle className="size-3.5" aria-hidden="true" />
+      </button>
+      {open ? (
+        <span
+          role="tooltip"
+          className={`absolute top-5 z-40 w-60 border-2 border-border rounded-base bg-secondary-background p-2.5 text-left text-[11px] leading-relaxed font-semibold text-foreground shadow-shadow ${
+            align === 'right' ? 'right-0' : 'left-0'
+          }`}
+        >
+          {text}
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 function formatSignedPercent(value: number): string {
@@ -40,19 +82,23 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
 
   return (
     <section
+      data-tour="kpi"
       aria-label="关键指标"
       className="grid grid-cols-2 gap-2 lg:grid-cols-4"
     >
       {/* 1. 实时溢价率 */}
-      <Card className="flex h-[70px] min-w-0 flex-col justify-between gap-1 px-2 py-1.5">
+      <Card className="flex h-[70px] min-w-0 flex-col justify-between gap-1 px-2.5 py-1.5">
         <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[10px] leading-none font-bold text-foreground/60">
-            {copy.kpi.premium}
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-[11px] leading-none font-bold text-foreground/70">
+              {copy.kpi.premium}
+            </span>
+            <KpiHelpTip label={copy.kpi.premium} text={copy.kpiHelp?.premium} />
           </span>
           {metrics !== null ? (
             <Badge
               variant={premiumAlert ? 'red' : 'green'}
-              className="px-1.5 py-0 text-[9px]"
+              className="px-1.5 py-0 text-[10px]"
             >
               {premiumAlert ? '告警' : '平稳'}
             </Badge>
@@ -70,15 +116,18 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
       </Card>
 
       {/* 2. 买卖价差 + 交易税累计 Sink */}
-      <Card className="flex h-[70px] min-w-0 flex-col justify-between gap-1 px-2 py-1.5">
-        <span className="truncate text-[10px] leading-none font-bold text-foreground/60">
-          {copy.kpi.spread}
+      <Card className="flex h-[70px] min-w-0 flex-col justify-between gap-1 px-2.5 py-1.5">
+        <span className="flex min-w-0 items-center gap-1">
+          <span className="truncate text-[11px] leading-none font-bold text-foreground/70">
+            {copy.kpi.spread}
+          </span>
+          <KpiHelpTip label={copy.kpi.spread} text={copy.kpiHelp?.spread} />
         </span>
         <div className="flex min-w-0 items-baseline justify-between gap-1.5">
           <span className="font-mono text-xl leading-none font-black tabular-nums">
             {metrics !== null ? spread.toFixed(1) : '—'}
           </span>
-          <span className="truncate text-right font-mono text-[10px] leading-tight font-bold text-foreground/55">
+          <span className="truncate text-right font-mono text-[10px] leading-tight font-bold text-foreground/60">
             {copy.kpi.feeSink}
             <br />
             {metrics !== null ? metrics.cumulativeFeeSink.toFixed(2) : '—'}
@@ -87,13 +136,16 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
       </Card>
 
       {/* 3. 做市商库存 */}
-      <Card className="flex h-[70px] min-w-0 flex-col justify-between gap-1 px-2 py-1.5">
+      <Card className="flex h-[70px] min-w-0 flex-col justify-between gap-1 px-2.5 py-1.5">
         <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[10px] leading-none font-bold text-foreground/60">
-            {copy.kpi.inventory}
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-[11px] leading-none font-bold text-foreground/70">
+              {copy.kpi.inventory}
+            </span>
+            <KpiHelpTip label={copy.kpi.inventory} text={copy.kpiHelp?.inventory} />
           </span>
           {metrics?.mmWithdrawn ? (
-            <Badge variant="red" className="px-1.5 py-0 text-[9px]">
+            <Badge variant="red" className="px-1.5 py-0 text-[10px]">
               已撤单
             </Badge>
           ) : null}
@@ -102,7 +154,7 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
           <span className="font-mono text-xl leading-none font-black tabular-nums">
             {metrics !== null ? Math.round(mmInventory) : '—'}
           </span>
-          <span className="font-mono text-[10px] leading-none font-bold text-foreground/45">
+          <span className="font-mono text-[10px] leading-none font-bold text-foreground/50">
             ±{Math.round(mmMaxInventory)}
           </span>
         </div>
@@ -120,17 +172,24 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
       </Card>
 
       {/* 4. 套利阀门状态 */}
-      <Card className="flex h-[70px] min-w-0 flex-col justify-between gap-1 px-2 py-1.5">
+      <Card className="flex h-[70px] min-w-0 flex-col justify-between gap-1 px-2.5 py-1.5">
         <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[10px] leading-none font-bold text-foreground/60">
-            {copy.kpi.arbValve}
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-[11px] leading-none font-bold text-foreground/70">
+              {copy.kpi.arbValve}
+            </span>
+            <KpiHelpTip
+              label={copy.kpi.arbValve}
+              text={copy.kpiHelp?.arbValve}
+              align="right"
+            />
           </span>
           {arbInfinite ? (
-            <Badge variant="green" className="px-1.5 py-0 text-[9px]">
+            <Badge variant="green" className="px-1.5 py-0 text-[10px]">
               ∞
             </Badge>
           ) : arbLocked ? (
-            <Badge variant="red" className="px-1.5 py-0 text-[9px]">
+            <Badge variant="red" className="px-1.5 py-0 text-[10px]">
               {copy.sliders.arbValve.lockedText}
             </Badge>
           ) : null}

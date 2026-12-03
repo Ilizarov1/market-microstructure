@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from 'react';
 import { PERSPECTIVES } from '@/scenarios';
 import { useSimulation } from './useSimulation';
 import { HeaderBar } from './HeaderBar';
@@ -7,6 +8,17 @@ import { ChartPanel } from './ChartPanel';
 import { OrderBookPanel } from './OrderBookPanel';
 import { EventTicker } from './EventTicker';
 import { ControlDock } from './ControlDock';
+import { GuidedTour } from './GuidedTour';
+
+const TOUR_SEEN_KEY = 'mm_sandbox_tour_seen_v1';
+
+function shouldAutoOpenTour(): boolean {
+  try {
+    return window.localStorage.getItem(TOUR_SEEN_KEY) !== '1';
+  } catch {
+    return false;
+  }
+}
 
 /**
  * 单屏仿真台总装页。
@@ -32,12 +44,48 @@ export function SandboxPage() {
     loadScenario,
     updateParam,
     togglePlay,
+    setRunning,
+    stepOnce,
     reset,
     setSpeed,
     injectShock,
     captureGhost,
     clearGhost,
   } = useSimulation();
+
+  const [tourOpen, setTourOpen] = useState<boolean>(() => shouldAutoOpenTour());
+
+  // 导览打开时暂停仿真，让用户安心看清每个模块；关闭后自动恢复运行
+  useEffect(() => {
+    if (tourOpen) {
+      setRunning(false);
+    }
+  }, [tourOpen, setRunning]);
+
+  const markTourSeen = useCallback((): void => {
+    try {
+      window.localStorage.setItem(TOUR_SEEN_KEY, '1');
+    } catch {
+      // 隐私模式忽略存储异常
+    }
+  }, []);
+
+  const handleCloseTour = useCallback((): void => {
+    markTourSeen();
+    setTourOpen(false);
+    setRunning(true);
+  }, [markTourSeen, setRunning]);
+
+  const handleOpenTour = useCallback((): void => {
+    setRunning(false);
+    setTourOpen(true);
+  }, [setRunning]);
+
+  const handleStartValveExperiment = useCallback((): void => {
+    markTourSeen();
+    setTourOpen(false);
+    loadScenario('valve_lock');
+  }, [markTourSeen, loadScenario]);
 
   const copy = PERSPECTIVES[perspective];
 
@@ -47,6 +95,7 @@ export function SandboxPage() {
         perspective={perspective}
         copy={copy}
         onPerspectiveChange={setPerspective}
+        onOpenGuide={handleOpenTour}
       />
 
       <ScenarioCards
@@ -99,11 +148,19 @@ export function SandboxPage() {
         copy={copy}
         onParamChange={updateParam}
         onTogglePlay={togglePlay}
+        onStepOnce={stepOnce}
         onReset={reset}
         onSpeedChange={setSpeed}
         onInjectShock={injectShock}
         onCaptureGhost={captureGhost}
         onClearGhost={clearGhost}
+      />
+
+      <GuidedTour
+        open={tourOpen}
+        perspective={perspective}
+        onClose={handleCloseTour}
+        onStartValveExperiment={handleStartValveExperiment}
       />
     </div>
   );

@@ -1,11 +1,13 @@
+import { HelpCircle } from 'lucide-react';
 import type { PerspectiveCopy, PerspectiveId } from '@/types';
 import { PERSPECTIVES } from '@/scenarios';
-import { Switch } from '@/components/neobrutalism';
+import { Button, Switch } from '@/components/neobrutalism';
 
 export interface HeaderBarProps {
   perspective: PerspectiveId;
   copy: PerspectiveCopy;
   onPerspectiveChange: (perspective: PerspectiveId) => void;
+  onOpenGuide?: () => void;
 }
 
 /**
@@ -16,6 +18,7 @@ export function HeaderBar({
   perspective,
   copy,
   onPerspectiveChange,
+  onOpenGuide,
 }: HeaderBarProps) {
   return (
     <header className="flex flex-col gap-2 border-2 border-border rounded-base bg-secondary-background px-3 py-2 shadow-shadow sm:flex-row sm:items-center sm:justify-between">
@@ -34,6 +37,17 @@ export function HeaderBar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+        {onOpenGuide ? (
+          <Button
+            size="sm"
+            variant="default"
+            onClick={onOpenGuide}
+            title="打开 4 步界面读图与操作指引"
+          >
+            <HelpCircle className="size-3.5" aria-hidden="true" />
+            怎么看？
+          </Button>
+        ) : null}
         <span className="hidden font-mono text-[10px] leading-none font-bold text-foreground/45 md:inline">
           双视角
         </span>

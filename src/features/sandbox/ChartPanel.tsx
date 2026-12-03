@@ -113,18 +113,22 @@ export function ChartPanel({
   }, [copy, ghost]);
 
   return (
-    <Card className="flex min-h-0 flex-col overflow-hidden">
+    <Card data-tour="chart" className="flex min-h-0 flex-col overflow-hidden">
       <CardHeader className="flex-row items-center justify-between gap-2 px-3 py-2">
-        <CardTitle className="text-sm">{copy.priceSeriesLabel}</CardTitle>
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <CardTitle className="shrink-0 text-sm">{copy.priceSeriesLabel}</CardTitle>
+          {copy.chartHints?.price ? (
+            <span className="hidden truncate text-xs font-medium text-foreground/65 md:inline">
+              {copy.chartHints.price}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
           {ghost ? (
             <Badge variant="violet" className="font-mono text-[10px]">
               {copy.ghostLabel}
             </Badge>
           ) : null}
-          <Badge variant="neutral" className="font-mono text-[10px] text-foreground/60">
-            60fps
-          </Badge>
         </div>
       </CardHeader>
 

@@ -43,6 +43,20 @@ export interface PerspectiveCopy {
     shockDown: string;
   };
   events: Record<MarketEventKind, string>;
+  /** 主图事件竖向标牌短文案（4~6 字，绝不截断）。 */
+  eventBadges?: Partial<Record<MarketEventKind, string>>;
+  /** 主图与盘口卡片标题旁的一句话读图指引。 */
+  chartHints?: {
+    price: string;
+    orderBook: string;
+  };
+  /** 4 个 KPI 卡片的通俗含义解读（供 ? 说明气泡使用）。 */
+  kpiHelp?: {
+    premium: string;
+    spread: string;
+    inventory: string;
+    arbValve: string;
+  };
 }
 
 export interface ScenarioPreset {

@@ -66,13 +66,11 @@ export function ScenarioCards({
         })}
       </div>
 
-      <p className="flex items-start gap-1.5 border-2 border-border rounded-base bg-secondary-background px-2.5 py-1.5 text-[11px] leading-tight font-medium shadow-shadow">
-        <span className="mt-px inline-block size-2 shrink-0 border-2 border-border bg-accent-blue" />
-        <span>
-          <span className="font-black">观察点</span>
-          <span className="mx-1 text-foreground/40">/</span>
-          <span className="text-foreground/80">{activeCopy.watchFor}</span>
+      <p className="flex items-center gap-2 border-2 border-border rounded-base bg-main/35 px-3 py-1.5 text-xs leading-snug font-semibold shadow-shadow">
+        <span className="shrink-0 border-2 border-border rounded-[3px] bg-main px-1.5 py-0.5 text-[10px] leading-none font-black text-main-foreground">
+          现在看这里
         </span>
+        <span className="text-foreground">{activeCopy.watchFor}</span>
       </p>
     </section>
   );

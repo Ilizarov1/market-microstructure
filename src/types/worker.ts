@@ -6,7 +6,7 @@ import type {
   SimulationParams,
 } from './simulation';
 
-export type SpeedMultiplier = 1 | 2 | 5;
+export type SpeedMultiplier = 0.5 | 1 | 2 | 5;
 
 export interface OhlcPoint {
   tickStart: number;

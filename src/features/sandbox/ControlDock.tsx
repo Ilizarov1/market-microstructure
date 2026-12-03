@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Camera,
   Dices,
@@ -7,6 +8,8 @@ import {
   Play,
   Plus,
   RotateCcw,
+  SlidersHorizontal,
+  StepForward,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
@@ -28,6 +31,7 @@ export interface ControlDockProps {
     value: SimulationParams[K],
   ) => void;
   onTogglePlay: () => void;
+  onStepOnce?: () => void;
   onReset: () => void;
   onSpeedChange: (speed: SpeedMultiplier) => void;
   onInjectShock: (deltaTicks: number) => void;
@@ -35,11 +39,12 @@ export interface ControlDockProps {
   onClearGhost: () => void;
 }
 
-const SPEED_OPTIONS: readonly SpeedMultiplier[] = [1, 2, 5];
+const SPEED_OPTIONS: readonly SpeedMultiplier[] = [0.5, 1, 2, 5];
 const SHOCK_TICKS = 35;
 
 /**
- * 底部控制坞：上行严格只放 3 个核心滑块，下行收纳实验动作条。
+ * 底部控制坞：上行严格只放 3 个核心滑块，下行默认只露最常用播放/倍速/冲击，
+ * Seed 与同种子残影收纳到「进阶对照」折叠区，降低初次上手视觉负担。
  */
 export function ControlDock({
   params,
@@ -49,12 +54,15 @@ export function ControlDock({
   copy,
   onParamChange,
   onTogglePlay,
+  onStepOnce,
   onReset,
   onSpeedChange,
   onInjectShock,
   onCaptureGhost,
   onClearGhost,
 }: ControlDockProps) {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
   const randomizeSeed = (): void => {
     const nextSeed = 1 + Math.floor(Math.random() * 9999);
     onParamChange('seed', nextSeed);
@@ -70,8 +78,9 @@ export function ControlDock({
 
   return (
     <section
+      data-tour="controls"
       aria-label="控制坞"
-      className="flex flex-col gap-2.5 border-2 border-border rounded-base bg-secondary-background p-2.5 shadow-shadow"
+      className="flex flex-col gap-2 border-2 border-border rounded-base bg-secondary-background p-2.5 shadow-shadow"
     >
       {/* 上行：严格 3 个核心滑块，等宽 3 列 */}
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
@@ -98,7 +107,9 @@ export function ControlDock({
             >
               {params.arbInfinite
                 ? copy.sliders.arbValve.infiniteText
-                : copy.sliders.arbValve.lockedText}
+                : params.arbValve <= 0
+                  ? copy.sliders.arbValve.lockedText
+                  : '限量模式'}
             </Button>
           }
         />
@@ -126,131 +137,163 @@ export function ControlDock({
         />
       </div>
 
-      {/* 下行：实验工具动作条 */}
-      <div className="flex flex-wrap items-center gap-1.5 border-t-2 border-border pt-2.5">
-        <Button
-          size="sm"
-          variant={running ? 'neutral' : 'success'}
-          onClick={onTogglePlay}
-          title={running ? '暂停仿真' : '继续仿真'}
-        >
-          {running ? (
-            <Pause className="size-3.5" aria-hidden="true" />
-          ) : (
-            <Play className="size-3.5" aria-hidden="true" />
-          )}
-          {running ? '暂停' : '播放'}
-        </Button>
+      {/* 下行：精简高频控制条 + 可折叠进阶对照工具 */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-border pt-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            size="sm"
+            variant={running ? 'neutral' : 'success'}
+            onClick={onTogglePlay}
+            title={running ? '暂停仿真' : '继续仿真'}
+          >
+            {running ? (
+              <Pause className="size-3.5" aria-hidden="true" />
+            ) : (
+              <Play className="size-3.5" aria-hidden="true" />
+            )}
+            {running ? '暂停' : '播放'}
+          </Button>
 
-        <Button size="sm" variant="neutral" onClick={onReset} title="重置仿真">
-          <RotateCcw className="size-3.5" aria-hidden="true" />
-          重置
-        </Button>
-
-        <div
-          role="group"
-          aria-label="倍速"
-          className="inline-flex items-center gap-1"
-        >
-          {SPEED_OPTIONS.map((option) => (
+          {onStepOnce ? (
             <Button
-              key={option}
               size="sm"
-              variant={speed === option ? 'default' : 'neutral'}
-              active={speed === option}
-              aria-pressed={speed === option}
-              onClick={() => onSpeedChange(option)}
-              className="h-7 px-2 font-mono text-[11px] tabular-nums"
+              variant="neutral"
+              onClick={onStepOnce}
+              title="暂停并向前推进 1 个 tick，方便逐帧细看"
             >
-              {option}x
+              <StepForward className="size-3.5" aria-hidden="true" />
+              单步
             </Button>
-          ))}
-        </div>
+          ) : null}
 
-        <div className="inline-flex items-center gap-1 border-2 border-border rounded-base bg-secondary-background px-1.5 py-0.5 shadow-shadow">
-          <span className="font-mono text-[10px] leading-none font-bold text-foreground/55">
-            SEED
-          </span>
-          <span className="min-w-10 font-mono text-xs leading-none font-black tabular-nums">
-            #{Math.round(params.seed)}
-          </span>
-          <button
-            type="button"
-            aria-label="Seed 减一"
-            title="Seed 减一"
-            onClick={() => adjustSeed(-1)}
-            className="inline-flex size-5 items-center justify-center border-2 border-border rounded-[3px] bg-secondary-background text-foreground transition-colors hover:bg-main"
+          <Button size="sm" variant="neutral" onClick={onReset} title="重置仿真">
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            重置
+          </Button>
+
+          <div
+            role="group"
+            aria-label="倍速"
+            className="inline-flex items-center gap-1"
           >
-            <Minus className="size-3" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Seed 加一"
-            title="Seed 加一"
-            onClick={() => adjustSeed(1)}
-            className="inline-flex size-5 items-center justify-center border-2 border-border rounded-[3px] bg-secondary-background text-foreground transition-colors hover:bg-main"
-          >
-            <Plus className="size-3" aria-hidden="true" />
-          </button>
-        </div>
+            {SPEED_OPTIONS.map((option) => (
+              <Button
+                key={option}
+                size="sm"
+                variant={speed === option ? 'default' : 'neutral'}
+                active={speed === option}
+                aria-pressed={speed === option}
+                onClick={() => onSpeedChange(option)}
+                className="h-7 px-2 font-mono text-[11px] tabular-nums"
+              >
+                {option}x
+              </Button>
+            ))}
+          </div>
 
-        <Button
-          size="sm"
-          variant="neutral"
-          onClick={randomizeSeed}
-          title="随机换种"
-        >
-          <Dices className="size-3.5" aria-hidden="true" />
-          换种
-        </Button>
+          <span
+            className="mx-0.5 hidden h-6 w-0.5 bg-border sm:inline-block"
+            aria-hidden="true"
+          />
 
-        {hasGhost ? (
           <Button
             size="sm"
-            variant="neutral"
-            className="bg-accent-violet"
-            onClick={onClearGhost}
-            title="清除残影"
+            variant="success"
+            onClick={() => onInjectShock(SHOCK_TICKS)}
+            title={`注入 +${SHOCK_TICKS} ticks 正向价值冲击`}
           >
-            <Eraser className="size-3.5" aria-hidden="true" />
-            清除残影
+            <TrendingUp className="size-3.5" aria-hidden="true" />
+            {copy.actions.shockUp}
           </Button>
-        ) : (
+
           <Button
             size="sm"
-            variant="neutral"
-            className="bg-accent-violet"
-            onClick={onCaptureGhost}
-            title="定格当前曲线作为残影"
+            variant="danger"
+            onClick={() => onInjectShock(-SHOCK_TICKS)}
+            title={`注入 -${SHOCK_TICKS} ticks 负向价值冲击`}
           >
-            <Camera className="size-3.5" aria-hidden="true" />
-            定格残影
+            <TrendingDown className="size-3.5" aria-hidden="true" />
+            {copy.actions.shockDown}
           </Button>
-        )}
+        </div>
 
-        <span className="mx-0.5 hidden h-6 w-0.5 bg-border sm:inline-block" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-1.5">
+          {showAdvanced || hasGhost ? (
+            <>
+              <div className="inline-flex items-center gap-1 border-2 border-border rounded-base bg-secondary-background px-1.5 py-0.5 shadow-shadow">
+                <span className="font-mono text-[10px] leading-none font-bold text-foreground/55">
+                  SEED
+                </span>
+                <span className="min-w-10 font-mono text-xs leading-none font-black tabular-nums">
+                  #{Math.round(params.seed)}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Seed 减一"
+                  title="Seed 减一"
+                  onClick={() => adjustSeed(-1)}
+                  className="inline-flex size-5 items-center justify-center border-2 border-border rounded-[3px] bg-secondary-background text-foreground transition-colors hover:bg-main"
+                >
+                  <Minus className="size-3" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Seed 加一"
+                  title="Seed 加一"
+                  onClick={() => adjustSeed(1)}
+                  className="inline-flex size-5 items-center justify-center border-2 border-border rounded-[3px] bg-secondary-background text-foreground transition-colors hover:bg-main"
+                >
+                  <Plus className="size-3" aria-hidden="true" />
+                </button>
+              </div>
 
-        <Button
-          size="sm"
-          variant="success"
-          onClick={() => onInjectShock(SHOCK_TICKS)}
-          title={`注入 +${SHOCK_TICKS} ticks 正向价值冲击`}
-        >
-          <TrendingUp className="size-3.5" aria-hidden="true" />
-          {copy.actions.shockUp}
-          <span className="font-mono text-[10px] opacity-70">+{SHOCK_TICKS}t</span>
-        </Button>
+              <Button
+                size="sm"
+                variant="neutral"
+                onClick={randomizeSeed}
+                title="随机换种"
+              >
+                <Dices className="size-3.5" aria-hidden="true" />
+                换种
+              </Button>
 
-        <Button
-          size="sm"
-          variant="danger"
-          onClick={() => onInjectShock(-SHOCK_TICKS)}
-          title={`注入 -${SHOCK_TICKS} ticks 负向价值冲击`}
-        >
-          <TrendingDown className="size-3.5" aria-hidden="true" />
-          {copy.actions.shockDown}
-          <span className="font-mono text-[10px] opacity-70">-{SHOCK_TICKS}t</span>
-        </Button>
+              {hasGhost ? (
+                <Button
+                  size="sm"
+                  variant="neutral"
+                  className="bg-accent-violet"
+                  onClick={onClearGhost}
+                  title="清除残影"
+                >
+                  <Eraser className="size-3.5" aria-hidden="true" />
+                  清除残影
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="neutral"
+                  className="bg-accent-violet"
+                  onClick={onCaptureGhost}
+                  title="定格当前曲线作为残影"
+                >
+                  <Camera className="size-3.5" aria-hidden="true" />
+                  定格残影
+                </Button>
+              )}
+            </>
+          ) : null}
+
+          <Button
+            size="sm"
+            variant={showAdvanced ? 'default' : 'neutral'}
+            active={showAdvanced}
+            onClick={() => setShowAdvanced((v) => !v)}
+            title="展开/收起随机种子与残影对照工具"
+          >
+            <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+            进阶对照
+          </Button>
+        </div>
       </div>
     </section>
   );
