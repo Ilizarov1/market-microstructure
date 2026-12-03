@@ -22,32 +22,24 @@
 
 另附 **自由沙盒** 作为默认入口：无限额度、低摩擦，适合自由拖动滑块与注入 ±3.5% 外生冲击。
 
-## 本地开发
+## 快速启动
 
 要求 Node.js 20+。
 
 ```bash
 cd market-microstructure
 npm install
-
-npm run dev        # 启动 Vite 开发服务器
-npm run typecheck  # tsc --noEmit
-npm test           # vitest run（引擎 / 剧本 / 渲染 / 组件 / 帧聚合）
-npm run build      # 类型检查 + vite build，产出 dist/
-npm run preview    # 本地预览生产构建
+npm run dev
 ```
 
-## 部署到 GitHub Pages
-
-`vite.config.ts` 已设置 `base: './'`，构建产物中的资源全部为 `./assets/...` 相对路径，
-因此可以直接把 `dist/` 放到任意静态托管路径下，无需改写仓库子路径。
+其他常用命令：
 
 ```bash
-npm run build
-npx gh-pages -d dist   # 或手动把 dist/ 内容推到 gh-pages 分支
+npm run typecheck  # tsc --noEmit
+npm test           # 运行全部单元测试
+npm run build      # 生产构建
+npm run preview    # 预览构建产物
 ```
-
-使用 GitHub Actions 时，构建后上传 `dist` 作为 Pages artifact 即可；项目页与用户页都无需额外配置 `base`。
 
 ## 目录速览
 

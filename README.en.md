@@ -11,7 +11,6 @@ Drag three sliders to witness premium de-pegging, corridor phase transitions, an
 - **Bilingual (`中文 / EN`) + Dual-Perspective Isomorphism**: Switch between `QDII ETF` (AP arbitrage / QDII FX quota) and `MMO Auction House` (daily shop restock quota / auction flippers) or switch UI language on the fly **without resetting simulation ticks**.
 - **100% Deterministic & Reproducible**: Seeded PRNG (Mulberry32) + fixed-order tick stepping guarantees identical runs for the same seed and parameters; use **Capture Ghost** to overlay a baseline trajectory for single-variable causal experiments.
 - **60fps Worker-Decoupled Rendering**: Matching and bots run in a Web Worker with OHLC extreme-preserving conflation (never missing single-tick flash crash spikes), pushing frames directly to Canvas 2D while React updates KPIs at a throttled cadence.
-- **Zero Backend, Zero LLM Cost**: Pure static bundle ready for GitHub Pages.
 
 ## 3 Guided Scenarios
 
@@ -23,28 +22,23 @@ Drag three sliders to witness premium de-pegging, corridor phase transitions, an
 
 Also includes a **Free Sandbox** entry point (`∞` quota, low friction) with a 4-step spotlight onboarding tour, `0.5x / 1x / 2x / 5x` speed controls, single-step `+1 tick`, and manual `±3.5%` shock injection.
 
-## Local Development
+## Quick Start
 
 Requires Node.js 20+.
 
 ```bash
 cd market-microstructure
 npm install
-
-npm run dev        # Start Vite dev server
-npm run typecheck  # tsc --noEmit
-npm test           # vitest run (engine / scenarios / render / UI / conflation)
-npm run build      # Typecheck + vite build -> dist/
-npm run preview    # Preview production bundle locally
+npm run dev
 ```
 
-## Deploy to GitHub Pages
-
-`vite.config.ts` sets `base: './'`, so every asset inside `dist/` uses relative `./assets/...` paths and can be hosted under any subpath without extra base configuration:
+Other scripts:
 
 ```bash
-npm run build
-npx gh-pages -d dist
+npm run typecheck  # tsc --noEmit
+npm test           # vitest run
+npm run build      # Production build
+npm run preview    # Preview production build
 ```
 
 ## Directory Overview
