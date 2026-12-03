@@ -1,6 +1,8 @@
 # 市场微观结构沙盒 · Market Microstructure Sandbox
 
-![Market Microstructure Sandbox Demo](./assets/demo.gif)
+> **中文** | [English](./README.en.md)
+
+![Market Microstructure Sandbox Demo (中文)](./assets/demo.zh.gif)
 
 一个把 **QDII ETF 场内微观结构** 与 **经典网游拍卖行（强化石 + 官方限购补货）** 放在同一套机制上对照的可交互沙盒（支持 **中文 / English** 一键切换）：
 外生真实价值随机游走、限价盘口、做市商/倒爷库存与撤单、申赎套利/限购补货、交易摩擦与知情/泄密交易者。
