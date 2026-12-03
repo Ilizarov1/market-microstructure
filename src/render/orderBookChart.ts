@@ -156,6 +156,21 @@ export class OrderBookDepthRenderer {
     });
   }
 
+  /** 返回中间 Spread 状态条在画布内的 CSS 像素位置，供外部叠放交互 ? 提示图标。 */
+  getSpreadBandRect(): { top: number; height: number; pad: number } {
+    const pad = 10;
+    const height = Math.max(2, this.height);
+    const headerHeight = Math.max(20, Math.min(26, height * 0.08));
+    const bandHeight = Math.max(26, Math.min(34, height * 0.1));
+    const bodyHeight = Math.max(2, height - headerHeight - bandHeight);
+    const halfHeight = bodyHeight / 2;
+    return {
+      top: headerHeight + halfHeight,
+      height: bandHeight,
+      pad,
+    };
+  }
+
   dispose(): void {
     this.disposed = true;
     this.ctx = null;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { HelpCircle } from 'lucide-react';
 import type { PerspectiveCopy, RenderFrame } from '@/types';
 import { OrderBookDepthRenderer } from '@/render';
 import {
@@ -35,6 +36,12 @@ export function OrderBookPanel({
   getLatestFrameRef.current = getLatestFrame;
 
   const [hasFrame, setHasFrame] = useState(false);
+  const [bandRect, setBandRect] = useState<{
+    top: number;
+    height: number;
+    pad: number;
+  } | null>(null);
+  const [spreadTipOpen, setSpreadTipOpen] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -62,6 +69,7 @@ export function OrderBookPanel({
       if (width < 2 || height < 2) return;
 
       renderer.resize(width, height, window.devicePixelRatio || 1);
+      setBandRect(renderer.getSpreadBandRect());
 
       const latest = getLatestFrameRef.current();
       if (latest) paint(latest);
@@ -125,6 +133,43 @@ export function OrderBookPanel({
             role="img"
             aria-label={`${copy.orderBookTitle} / ${copy.bidLabel} / ${copy.askLabel}`}
           />
+          {hasFrame && bandRect ? (
+            <div
+              className="absolute z-20 flex items-center"
+              style={{
+                top: `${bandRect.top}px`,
+                height: `${bandRect.height}px`,
+                right: `${bandRect.pad + 6}px`,
+              }}
+              onMouseEnter={() => setSpreadTipOpen(true)}
+              onMouseLeave={() => setSpreadTipOpen(false)}
+            >
+              <button
+                type="button"
+                aria-label="Spread 价差说明"
+                onClick={() => setSpreadTipOpen((prev) => !prev)}
+                onBlur={() => setSpreadTipOpen(false)}
+                className="inline-flex size-5 items-center justify-center rounded-full border-2 border-border bg-secondary-background text-foreground shadow-[1px_1px_0px_0px_#000] transition-transform hover:scale-105"
+              >
+                <HelpCircle className="size-3.5" aria-hidden="true" />
+              </button>
+              {spreadTipOpen ? (
+                <div
+                  role="tooltip"
+                  className="absolute right-0 bottom-full mb-2 w-64 border-2 border-border rounded-base bg-secondary-background p-2.5 text-left text-[11px] leading-relaxed font-semibold text-foreground shadow-shadow"
+                >
+                  <p className="mb-1 text-xs font-black">
+                    Spread（{copy.kpi.spread}）是什么？
+                  </p>
+                  <p>
+                    {copy.id === 'finance'
+                      ? '等于「最低卖一价 − 最高买一价」，代表此刻立刻买进再卖出要付出的瞬时流动性成本。市场平稳时很窄；知情盘激增或做市商撤单时会骤然拉宽并变红告警。'
+                      : '等于「最低出售价 − 最高求购价」，代表此刻秒买再秒卖会立刻亏掉的差价。盘口厚时很窄；倒爷被泄密党割到撤单时会瞬间拉宽并变红告警。'}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           {!hasFrame ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <span className="border-2 border-border rounded-base bg-main px-3 py-1.5 font-mono text-[11px] font-bold text-main-foreground shadow-shadow">
