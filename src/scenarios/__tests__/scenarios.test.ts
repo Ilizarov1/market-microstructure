@@ -1,14 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import type { PerspectiveId } from '../../types/scenario';
+import type { Locale, PerspectiveId, ScenarioId } from '../../types/scenario';
 import type { MarketEvent, MarketEventKind } from '../../types/simulation';
 import {
   PERSPECTIVES,
+  PERSPECTIVES_BY_LOCALE,
+  SCENARIO_COPY_BY_LOCALE,
   SCENARIO_PRESETS,
+  UI_COPY,
   formatMarketEvent,
+  getPerspectiveCopy,
+  getScenarioCopy,
   getScenarioPreset,
+  getTourSteps,
+  getUiCopy,
 } from '..';
 
 const PERSPECTIVE_IDS: PerspectiveId[] = ['finance', 'game'];
+
+const LOCALES: Locale[] = ['zh', 'en'];
+
+const SCENARIO_IDS: ScenarioId[] = [
+  'valve_lock',
+  'friction_phase',
+  'toxic_crash',
+  'free_sandbox',
+];
 
 const EVENT_KINDS: MarketEventKind[] = [
   'ARB_QUOTA_DEPLETED',
@@ -153,5 +169,152 @@ describe('M4 预设剧本', () => {
       expect(getScenarioPreset(preset.id)).toBe(preset);
     }
     expect(() => getScenarioPreset('missing' as never)).toThrow(/Unknown scenario preset/);
+  });
+});
+
+describe('I1 双语词典层', () => {
+  it('zh / en 的 UI_COPY 全部字段均为非空字符串', () => {
+    for (const locale of LOCALES) {
+      const strings: Array<{ path: string; text: string }> = [];
+      collectStrings(UI_COPY[locale], locale, strings);
+
+      expect(strings.length).toBeGreaterThan(0);
+      for (const { path, text } of strings) {
+        expect(text.trim(), `${path} 不应为空字符串`).not.toBe('');
+      }
+      expect(getUiCopy(locale)).toBe(UI_COPY[locale]);
+    }
+  });
+
+  it('zh / en 的 PERSPECTIVES_BY_LOCALE 全部字段均为非空字符串', () => {
+    for (const locale of LOCALES) {
+      for (const perspective of PERSPECTIVE_IDS) {
+        const copy = PERSPECTIVES_BY_LOCALE[locale][perspective];
+        const strings: Array<{ path: string; text: string }> = [];
+        collectStrings(copy, `${locale}.${perspective}`, strings);
+
+        expect(strings.length).toBeGreaterThan(0);
+        for (const { path, text } of strings) {
+          expect(text.trim(), `${path} 不应为空字符串`).not.toBe('');
+        }
+        expect(copy.id).toBe(perspective);
+        expect(getPerspectiveCopy(perspective, locale)).toBe(copy);
+      }
+    }
+  });
+
+  it('zh 词典直接复用 PERSPECTIVES，且补齐 4 个新增字段', () => {
+    expect(PERSPECTIVES_BY_LOCALE.zh).toBe(PERSPECTIVES);
+    expect(getPerspectiveCopy('finance')).toBe(PERSPECTIVES.finance);
+
+    for (const perspective of PERSPECTIVE_IDS) {
+      const copy = PERSPECTIVES[perspective];
+      expect(copy.premiumLegend?.trim()).not.toBe('');
+      expect(copy.discountLegend?.trim()).not.toBe('');
+      expect(copy.orderBookColumns?.price.trim()).not.toBe('');
+      expect(copy.orderBookColumns?.depth.trim()).not.toBe('');
+      expect(copy.orderBookColumns?.qty.trim()).not.toBe('');
+      expect(copy.spreadTooltip?.title.trim()).not.toBe('');
+      expect(copy.spreadTooltip?.body.trim()).not.toBe('');
+    }
+  });
+
+  it('中文核心术语完整保留，英文术语专业地道', () => {
+    expect(PERSPECTIVES.finance.kpi.arbValve).toBe('AP 套利额度（QDII 外汇额度）');
+    expect(PERSPECTIVES.finance.sliders.arbValve.label).toBe(
+      'AP 套利额度（QDII 外汇额度）',
+    );
+    expect(PERSPECTIVES.game.switchLabel).toBe('网游拍卖行');
+    expect(PERSPECTIVES.game.appSubtitle).toContain('强化石');
+    expect(PERSPECTIVES.game.sliders.arbValve.label).toBe('官方限购补货额度');
+    expect(PERSPECTIVES.game.kpi.inventory).toBe('倒爷压货量');
+    expect(PERSPECTIVES.game.sliders.informedRatio.label).toBe('测试服泄密党占比');
+
+    const enFinance = PERSPECTIVES_BY_LOCALE.en.finance;
+    const enGame = PERSPECTIVES_BY_LOCALE.en.game;
+    expect(enFinance.kpi.arbValve).toContain('QDII FX Quota');
+    expect(enFinance.appTitle).toContain('QDII ETF');
+    expect(enGame.switchLabel).toBe('MMO Auction House');
+    expect(enGame.appTitle).toContain('MMO Auction House');
+    expect(enGame.sliders.arbValve.label).toMatch(/Restock Quota/i);
+    expect(enGame.eventBadges?.ARB_QUOTA_DEPLETED).toBe('Sold Out!');
+    expect(enFinance.eventBadges?.VALUE_SHOCK).toBe('NAV Shock!');
+  });
+
+  it('zh / en 的 SCENARIO_COPY_BY_LOCALE 全部字段均为非空字符串', () => {
+    for (const locale of LOCALES) {
+      for (const id of SCENARIO_IDS) {
+        for (const perspective of PERSPECTIVE_IDS) {
+          const card = SCENARIO_COPY_BY_LOCALE[locale][id][perspective];
+          for (const field of ['name', 'badge', 'summary', 'watchFor'] as const) {
+            expect(
+              card[field].trim(),
+              `${locale}.${id}.${perspective}.${field}`,
+            ).not.toBe('');
+          }
+          expect(getScenarioCopy(id, perspective, locale)).toBe(card);
+        }
+      }
+    }
+
+    expect(getScenarioCopy('valve_lock', 'finance')).toBe(
+      getScenarioPreset('valve_lock').copy.finance,
+    );
+  });
+
+  it('zh / en 的 getTourSteps 均为完整 4 步且字段非空', () => {
+    const targets = ['chart', 'orderbook', 'kpi', 'controls'] as const;
+
+    for (const locale of LOCALES) {
+      for (const perspective of PERSPECTIVE_IDS) {
+        const steps = getTourSteps(perspective, locale);
+        expect(steps).toHaveLength(4);
+        expect(steps.map((step) => step.target)).toEqual([...targets]);
+
+        for (const [index, step] of steps.entries()) {
+          expect(step.badge.trim(), `${locale}.${perspective}[${index}].badge`)
+            .not.toBe('');
+          expect(step.title.trim(), `${locale}.${perspective}[${index}].title`)
+            .not.toBe('');
+          expect(step.takeaway.trim(), `${locale}.${perspective}[${index}].takeaway`)
+            .not.toBe('');
+          expect(step.bullets.length).toBe(3);
+          for (const bullet of step.bullets) {
+            expect(bullet.colorClass.trim()).not.toBe('');
+            expect(bullet.text.trim()).not.toBe('');
+          }
+        }
+      }
+    }
+
+    expect(getTourSteps('finance')[0]).toBe(getTourSteps('finance', 'zh')[0]);
+  });
+
+  it('formatMarketEvent 默认输出中文，英文输出英文且两语文案不同', () => {
+    for (const kind of EVENT_KINDS) {
+      const event = makeEvent(kind);
+      const zhText = formatMarketEvent(event, 'finance');
+      const enText = formatMarketEvent(event, 'finance', 'en');
+
+      expect(zhText).toBe(formatMarketEvent(event, 'finance', 'zh'));
+      expect(enText).not.toBe(zhText);
+      expect(zhText).toContain('场内价');
+      expect(zhText).toContain('净值');
+      expect(enText).toContain('Price');
+      expect(enText).toContain('NAV');
+      expect(enText).not.toMatch(/[\u4e00-\u9fff]/);
+      expect(enText).toContain(PERSPECTIVES_BY_LOCALE.en.finance.events[kind]);
+
+      const enGameText = formatMarketEvent(event, 'game', 'en');
+      expect(enGameText).toContain('AH Price');
+      expect(enGameText).toContain('Ref Value');
+      expect(enGameText).not.toMatch(/[\u4e00-\u9fff]/);
+      expect(enGameText).not.toBe(enText);
+    }
+  });
+
+  it('英文 VALUE_SHOCK 使用英文 Shock 标签', () => {
+    const text = formatMarketEvent(makeEvent('VALUE_SHOCK', 45), 'finance', 'en');
+    expect(text).toContain('Shock -4.5');
   });
 });
