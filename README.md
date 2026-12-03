@@ -27,7 +27,6 @@
 要求 Node.js 20+。
 
 ```bash
-cd market-microstructure
 npm install
 npm run dev
 ```

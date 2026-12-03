@@ -27,7 +27,6 @@ Also includes a **Free Sandbox** entry point (`∞` quota, low friction) with a 
 Requires Node.js 20+.
 
 ```bash
-cd market-microstructure
 npm install
 npm run dev
 ```
