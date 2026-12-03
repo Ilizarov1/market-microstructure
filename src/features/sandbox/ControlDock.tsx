@@ -17,6 +17,7 @@ import type {
   PerspectiveCopy,
   SimulationParams,
   SpeedMultiplier,
+  UiCopy,
 } from '@/types';
 import { Button, Slider } from '@/components/neobrutalism';
 
@@ -26,6 +27,7 @@ export interface ControlDockProps {
   speed: SpeedMultiplier;
   hasGhost: boolean;
   copy: PerspectiveCopy;
+  ui: UiCopy;
   onParamChange: <K extends keyof SimulationParams>(
     key: K,
     value: SimulationParams[K],
@@ -52,6 +54,7 @@ export function ControlDock({
   speed,
   hasGhost,
   copy,
+  ui,
   onParamChange,
   onTogglePlay,
   onStepOnce,
@@ -79,7 +82,7 @@ export function ControlDock({
   return (
     <section
       data-tour="controls"
-      aria-label="控制坞"
+      aria-label={ui.controlsSectionAria}
       className="flex flex-col gap-2 border-2 border-border rounded-base bg-secondary-background p-2.5 shadow-shadow"
     >
       {/* 上行：严格 3 个核心滑块，等宽 3 列 */}
@@ -109,7 +112,7 @@ export function ControlDock({
                 ? copy.sliders.arbValve.infiniteText
                 : params.arbValve <= 0
                   ? copy.sliders.arbValve.lockedText
-                  : '限量模式'}
+                  : ui.limitedMode}
             </Button>
           }
         />
@@ -144,14 +147,14 @@ export function ControlDock({
             size="sm"
             variant={running ? 'neutral' : 'success'}
             onClick={onTogglePlay}
-            title={running ? '暂停仿真' : '继续仿真'}
+            title={running ? ui.pauseTitle : ui.playTitle}
           >
             {running ? (
               <Pause className="size-3.5" aria-hidden="true" />
             ) : (
               <Play className="size-3.5" aria-hidden="true" />
             )}
-            {running ? '暂停' : '播放'}
+            {running ? ui.pause : ui.play}
           </Button>
 
           {onStepOnce ? (
@@ -159,21 +162,21 @@ export function ControlDock({
               size="sm"
               variant="neutral"
               onClick={onStepOnce}
-              title="暂停并向前推进 1 个 tick，方便逐帧细看"
+              title={ui.stepOnceTitle}
             >
               <StepForward className="size-3.5" aria-hidden="true" />
-              单步
+              {ui.stepOnce}
             </Button>
           ) : null}
 
-          <Button size="sm" variant="neutral" onClick={onReset} title="重置仿真">
+          <Button size="sm" variant="neutral" onClick={onReset} title={ui.resetTitle}>
             <RotateCcw className="size-3.5" aria-hidden="true" />
-            重置
+            {ui.reset}
           </Button>
 
           <div
             role="group"
-            aria-label="倍速"
+            aria-label={ui.speedAria}
             className="inline-flex items-center gap-1"
           >
             {SPEED_OPTIONS.map((option) => (
@@ -200,7 +203,7 @@ export function ControlDock({
             size="sm"
             variant="success"
             onClick={() => onInjectShock(SHOCK_TICKS)}
-            title={`注入 +${SHOCK_TICKS} ticks 正向价值冲击`}
+            title={copy.actions.shockUp}
           >
             <TrendingUp className="size-3.5" aria-hidden="true" />
             {copy.actions.shockUp}
@@ -210,7 +213,7 @@ export function ControlDock({
             size="sm"
             variant="danger"
             onClick={() => onInjectShock(-SHOCK_TICKS)}
-            title={`注入 -${SHOCK_TICKS} ticks 负向价值冲击`}
+            title={copy.actions.shockDown}
           >
             <TrendingDown className="size-3.5" aria-hidden="true" />
             {copy.actions.shockDown}
@@ -229,8 +232,8 @@ export function ControlDock({
                 </span>
                 <button
                   type="button"
-                  aria-label="Seed 减一"
-                  title="Seed 减一"
+                  aria-label={ui.seedDecAria}
+                  title={ui.seedDecAria}
                   onClick={() => adjustSeed(-1)}
                   className="inline-flex size-5 items-center justify-center border-2 border-border rounded-[3px] bg-secondary-background text-foreground transition-colors hover:bg-main"
                 >
@@ -238,8 +241,8 @@ export function ControlDock({
                 </button>
                 <button
                   type="button"
-                  aria-label="Seed 加一"
-                  title="Seed 加一"
+                  aria-label={ui.seedIncAria}
+                  title={ui.seedIncAria}
                   onClick={() => adjustSeed(1)}
                   className="inline-flex size-5 items-center justify-center border-2 border-border rounded-[3px] bg-secondary-background text-foreground transition-colors hover:bg-main"
                 >
@@ -251,10 +254,10 @@ export function ControlDock({
                 size="sm"
                 variant="neutral"
                 onClick={randomizeSeed}
-                title="随机换种"
+                title={ui.randomSeedTitle}
               >
                 <Dices className="size-3.5" aria-hidden="true" />
-                换种
+                {ui.randomSeed}
               </Button>
 
               {hasGhost ? (
@@ -263,10 +266,10 @@ export function ControlDock({
                   variant="neutral"
                   className="bg-accent-violet"
                   onClick={onClearGhost}
-                  title="清除残影"
+                  title={ui.clearGhostTitle}
                 >
                   <Eraser className="size-3.5" aria-hidden="true" />
-                  清除残影
+                  {ui.clearGhost}
                 </Button>
               ) : (
                 <Button
@@ -274,10 +277,10 @@ export function ControlDock({
                   variant="neutral"
                   className="bg-accent-violet"
                   onClick={onCaptureGhost}
-                  title="定格当前曲线作为残影"
+                  title={ui.captureGhostTitle}
                 >
                   <Camera className="size-3.5" aria-hidden="true" />
-                  定格残影
+                  {ui.captureGhost}
                 </Button>
               )}
             </>
@@ -288,10 +291,10 @@ export function ControlDock({
             variant={showAdvanced ? 'default' : 'neutral'}
             active={showAdvanced}
             onClick={() => setShowAdvanced((v) => !v)}
-            title="展开/收起随机种子与残影对照工具"
+            title={ui.advancedToolsTitle}
           >
             <SlidersHorizontal className="size-3.5" aria-hidden="true" />
-            进阶对照
+            {ui.advancedTools}
           </Button>
         </div>
       </div>

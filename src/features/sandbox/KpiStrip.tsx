@@ -1,20 +1,23 @@
 import { useState } from 'react';
 import { HelpCircle } from 'lucide-react';
-import type { PerspectiveCopy, SimulationMetrics } from '@/types';
+import type { PerspectiveCopy, SimulationMetrics, UiCopy } from '@/types';
 import { PRICE_SCALE } from '@/types';
 import { Badge, Card, Progress } from '@/components/neobrutalism';
 
 export interface KpiStripProps {
   metrics: SimulationMetrics | null;
   copy: PerspectiveCopy;
+  ui: UiCopy;
 }
 
 function KpiHelpTip({
   label,
+  suffix,
   text,
   align = 'left',
 }: {
   label: string;
+  suffix: string;
   text?: string;
   align?: 'left' | 'right';
 }) {
@@ -28,7 +31,7 @@ function KpiHelpTip({
     >
       <button
         type="button"
-        aria-label={`${label}说明`}
+        aria-label={`${label}${suffix}`}
         onClick={() => setOpen((v) => !v)}
         onBlur={() => setOpen(false)}
         className="inline-flex size-4 items-center justify-center rounded-full text-foreground/50 transition-colors hover:text-foreground"
@@ -67,7 +70,7 @@ function PlaceholderBar() {
  * 4 个并排紧凑 KPI 卡片：溢价告警、价差 + 税 Sink、做市商库存、套利阀门。
  * 单卡固定 70px 高，保证 1280×800 以上单屏完整可见。
  */
-export function KpiStrip({ metrics, copy }: KpiStripProps) {
+export function KpiStrip({ metrics, copy, ui }: KpiStripProps) {
   const premiumPct = metrics?.premiumPct ?? 0;
   const premiumAlert = metrics !== null && Math.abs(premiumPct) > 1.5;
 
@@ -83,7 +86,7 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
   return (
     <section
       data-tour="kpi"
-      aria-label="关键指标"
+      aria-label={ui.kpiSectionAria}
       className="grid grid-cols-2 gap-2 lg:grid-cols-4"
     >
       {/* 1. 实时溢价率 */}
@@ -93,14 +96,18 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
             <span className="truncate text-[11px] leading-none font-bold text-foreground/70">
               {copy.kpi.premium}
             </span>
-            <KpiHelpTip label={copy.kpi.premium} text={copy.kpiHelp?.premium} />
+            <KpiHelpTip
+              label={copy.kpi.premium}
+              suffix={ui.kpiHelpSuffix}
+              text={copy.kpiHelp?.premium}
+            />
           </span>
           {metrics !== null ? (
             <Badge
               variant={premiumAlert ? 'red' : 'green'}
               className="px-1.5 py-0 text-[10px]"
             >
-              {premiumAlert ? '告警' : '平稳'}
+              {premiumAlert ? ui.statusAlert : ui.statusCalm}
             </Badge>
           ) : null}
         </div>
@@ -121,7 +128,11 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
           <span className="truncate text-[11px] leading-none font-bold text-foreground/70">
             {copy.kpi.spread}
           </span>
-          <KpiHelpTip label={copy.kpi.spread} text={copy.kpiHelp?.spread} />
+          <KpiHelpTip
+            label={copy.kpi.spread}
+            suffix={ui.kpiHelpSuffix}
+            text={copy.kpiHelp?.spread}
+          />
         </span>
         <div className="flex min-w-0 items-baseline justify-between gap-1.5">
           <span className="font-mono text-xl leading-none font-black tabular-nums">
@@ -142,11 +153,15 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
             <span className="truncate text-[11px] leading-none font-bold text-foreground/70">
               {copy.kpi.inventory}
             </span>
-            <KpiHelpTip label={copy.kpi.inventory} text={copy.kpiHelp?.inventory} />
+            <KpiHelpTip
+              label={copy.kpi.inventory}
+              suffix={ui.kpiHelpSuffix}
+              text={copy.kpiHelp?.inventory}
+            />
           </span>
           {metrics?.mmWithdrawn ? (
             <Badge variant="red" className="px-1.5 py-0 text-[10px]">
-              已撤单
+              {ui.mmWithdrawnBadge}
             </Badge>
           ) : null}
         </div>
@@ -180,6 +195,7 @@ export function KpiStrip({ metrics, copy }: KpiStripProps) {
             </span>
             <KpiHelpTip
               label={copy.kpi.arbValve}
+              suffix={ui.kpiHelpSuffix}
               text={copy.kpiHelp?.arbValve}
               align="right"
             />

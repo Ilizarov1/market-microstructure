@@ -501,9 +501,11 @@ export class PriceNavChartRenderer {
 
       ctx.save();
       ctx.font = monoFont(12, 'bold ');
+      // 优先信任真实测量宽度以兼容英文标牌；单测 mock 仅返回 12 时按字符数兜底。
       const measured = ctx.measureText(label).width;
-      const estimatedMin = Array.from(label).length * 13;
-      const signWidth = Math.max(76, Math.ceil(Math.max(measured, estimatedMin)) + 18);
+      const fallbackWidth = Math.min(120, Array.from(label).length * 9);
+      const labelWidth = measured < 20 ? fallbackWidth : Math.ceil(measured);
+      const signWidth = Math.max(76, labelWidth + 20);
       const signX = Math.max(
         plot.left + 4,
         Math.min(plot.right - signWidth - 4, anchorX - signWidth / 2),
@@ -572,8 +574,16 @@ export class PriceNavChartRenderer {
       { color: CANVAS_THEME.priceLine, label: copy.priceSeriesLabel, dashed: false },
       { color: CANVAS_THEME.navLine, label: copy.navSeriesLabel, dashed: true },
       { color: CANVAS_THEME.corridorFill, label: copy.corridorLabel, dashed: false },
-      { color: CANVAS_THEME.premiumFill, label: '溢价区', dashed: false },
-      { color: CANVAS_THEME.discountFill, label: '折价区', dashed: false },
+      {
+        color: CANVAS_THEME.premiumFill,
+        label: copy.premiumLegend ?? '溢价区',
+        dashed: false,
+      },
+      {
+        color: CANVAS_THEME.discountFill,
+        label: copy.discountLegend ?? '折价区',
+        dashed: false,
+      },
     ];
 
     ctx.save();

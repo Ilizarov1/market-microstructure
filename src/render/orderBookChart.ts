@@ -360,16 +360,21 @@ export class OrderBookDepthRenderer {
     },
   ): void {
     const { copy, width, headerHeight, pad, fontPx } = options;
+    const columns = copy.orderBookColumns;
     ctx.save();
     ctx.font = monoFont(fontPx, 'bold ');
     ctx.fillStyle = CANVAS_THEME.border;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText('价格', pad, headerHeight / 2);
+    ctx.fillText(columns?.price ?? '价格', pad, headerHeight / 2);
     ctx.textAlign = 'center';
-    ctx.fillText(`上${copy.askLabel} · 下${copy.bidLabel}`, width / 2, headerHeight / 2);
+    ctx.fillText(
+      columns?.depth ?? `上${copy.askLabel} · 下${copy.bidLabel}`,
+      width / 2,
+      headerHeight / 2,
+    );
     ctx.textAlign = 'right';
-    ctx.fillText('挂单量', width - pad, headerHeight / 2);
+    ctx.fillText(columns?.qty ?? '挂单量', width - pad, headerHeight / 2);
     ctx.restore();
   }
 }

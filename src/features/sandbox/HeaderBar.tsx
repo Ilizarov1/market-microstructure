@@ -1,12 +1,20 @@
 import { HelpCircle } from 'lucide-react';
-import type { PerspectiveCopy, PerspectiveId } from '@/types';
-import { PERSPECTIVES } from '@/scenarios';
+import type {
+  Locale,
+  PerspectiveCopy,
+  PerspectiveId,
+  UiCopy,
+} from '@/types';
+import { getPerspectiveCopy } from '@/scenarios';
 import { Button, Switch } from '@/components/neobrutalism';
 
 export interface HeaderBarProps {
   perspective: PerspectiveId;
+  locale: Locale;
   copy: PerspectiveCopy;
+  ui: UiCopy;
   onPerspectiveChange: (perspective: PerspectiveId) => void;
+  onLocaleChange: (next: Locale) => void;
   onOpenGuide?: () => void;
 }
 
@@ -16,8 +24,11 @@ export interface HeaderBarProps {
  */
 export function HeaderBar({
   perspective,
+  locale,
   copy,
+  ui,
   onPerspectiveChange,
+  onLocaleChange,
   onOpenGuide,
 }: HeaderBarProps) {
   return (
@@ -42,23 +53,47 @@ export function HeaderBar({
             size="sm"
             variant="default"
             onClick={onOpenGuide}
-            title="打开 4 步界面读图与操作指引"
+            title={ui.howToReadTitle}
           >
             <HelpCircle className="size-3.5" aria-hidden="true" />
-            怎么看？
+            {ui.howToRead}
           </Button>
         ) : null}
+        <Button
+          size="sm"
+          variant="default"
+          onClick={() => onLocaleChange(locale === 'zh' ? 'en' : 'zh')}
+          aria-label={ui.languageSwitchAria}
+          title={ui.languageSwitchAria}
+          className="h-7 gap-1 px-2 font-mono text-[10px] leading-none"
+        >
+          <span
+            aria-hidden="true"
+            className={locale === 'zh' ? 'font-black' : 'opacity-55'}
+          >
+            中
+          </span>
+          <span aria-hidden="true" className="opacity-45">
+            /
+          </span>
+          <span
+            aria-hidden="true"
+            className={locale === 'en' ? 'font-black' : 'opacity-55'}
+          >
+            EN
+          </span>
+        </Button>
         <span className="hidden font-mono text-[10px] leading-none font-bold text-foreground/45 md:inline">
-          双视角
+          {ui.dualViewLabel}
         </span>
         <Switch
           checked={perspective === 'game'}
           onCheckedChange={(checked) =>
             onPerspectiveChange(checked ? 'game' : 'finance')
           }
-          leftLabel={PERSPECTIVES.finance.switchLabel}
-          rightLabel={PERSPECTIVES.game.switchLabel}
-          ariaLabel="切换金融 ETF / 游戏交易行双世界观"
+          leftLabel={getPerspectiveCopy('finance', locale).switchLabel}
+          rightLabel={getPerspectiveCopy('game', locale).switchLabel}
+          ariaLabel={ui.perspectiveSwitchAria}
         />
       </div>
     </header>

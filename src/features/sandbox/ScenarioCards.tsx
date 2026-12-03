@@ -1,10 +1,17 @@
-import type { PerspectiveId, ScenarioId } from '@/types';
-import { SCENARIO_PRESETS } from '@/scenarios';
+import type {
+  Locale,
+  PerspectiveId,
+  ScenarioId,
+  UiCopy,
+} from '@/types';
+import { SCENARIO_PRESETS, getScenarioCopy } from '@/scenarios';
 import { cn } from '@/lib/cn';
 
 export interface ScenarioCardsProps {
   activeScenarioId: ScenarioId;
   perspective: PerspectiveId;
+  locale: Locale;
+  ui: UiCopy;
   onSelect: (id: ScenarioId) => void;
 }
 
@@ -15,19 +22,21 @@ export interface ScenarioCardsProps {
 export function ScenarioCards({
   activeScenarioId,
   perspective,
+  locale,
+  ui,
   onSelect,
 }: ScenarioCardsProps) {
   const activePreset =
     SCENARIO_PRESETS.find((preset) => preset.id === activeScenarioId) ??
     SCENARIO_PRESETS[0];
-  const activeCopy = activePreset.copy[perspective];
+  const activeCopy = getScenarioCopy(activePreset.id, perspective, locale);
 
   return (
-    <section aria-label="实验剧本" className="flex flex-col gap-1.5">
+    <section aria-label={ui.scenariosSectionAria} className="flex flex-col gap-1.5">
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {SCENARIO_PRESETS.map((preset) => {
           const isActive = preset.id === activeScenarioId;
-          const presetCopy = preset.copy[perspective];
+          const presetCopy = getScenarioCopy(preset.id, perspective, locale);
 
           return (
             <button
@@ -68,7 +77,7 @@ export function ScenarioCards({
 
       <p className="flex items-center gap-2 border-2 border-border rounded-base bg-main/35 px-3 py-1.5 text-xs leading-snug font-semibold shadow-shadow">
         <span className="shrink-0 border-2 border-border rounded-[3px] bg-main px-1.5 py-0.5 text-[10px] leading-none font-black text-main-foreground">
-          现在看这里
+          {ui.watchHereBadge}
         </span>
         <span className="text-foreground">{activeCopy.watchFor}</span>
       </p>

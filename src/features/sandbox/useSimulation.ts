@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   GhostSeries,
+  Locale,
   MarketEvent,
   PerspectiveId,
   RenderFrame,
@@ -9,7 +10,7 @@ import type {
   SimulationParams,
   SpeedMultiplier,
 } from '@/types';
-import { getScenarioPreset } from '@/scenarios';
+import { getScenarioPreset, getUiCopy } from '@/scenarios';
 import { SimWorkerClient } from '@/worker';
 
 /** KPI 条与事件播报条的 UI 刷新节流窗口（毫秒）。 */
@@ -19,8 +20,28 @@ const DEFAULT_SCENARIO_ID: ScenarioId = 'free_sandbox';
 const DEFAULT_PERSPECTIVE: PerspectiveId = 'finance';
 const DEFAULT_SPEED: SpeedMultiplier = 1;
 
+/** 语言偏好持久化键与默认值；切换语言绝不重置仿真。 */
+const LOCALE_STORAGE_KEY = 'mm_sandbox_locale_v1';
+const DEFAULT_LOCALE: Locale = 'zh';
+
+function readStoredLocale(): Locale {
+  try {
+    return window.localStorage.getItem(LOCALE_STORAGE_KEY) === 'en'
+      ? 'en'
+      : DEFAULT_LOCALE;
+  } catch {
+    return DEFAULT_LOCALE;
+  }
+}
+
+function applyDocumentLocale(locale: Locale): void {
+  document.title = getUiCopy(locale).docTitle;
+  document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN';
+}
+
 export interface UseSimulationResult {
   perspective: PerspectiveId;
+  locale: Locale;
   activeScenarioId: ScenarioId;
   params: SimulationParams;
   speed: SpeedMultiplier;
@@ -32,6 +53,7 @@ export interface UseSimulationResult {
   subscribeFrame: (listener: (frame: RenderFrame) => void) => () => void;
   getLatestFrame: () => RenderFrame | null;
   setPerspective: (perspective: PerspectiveId) => void;
+  setLocale: (next: Locale) => void;
   loadScenario: (id: ScenarioId) => void;
   updateParam: <K extends keyof SimulationParams>(
     key: K,
@@ -57,6 +79,7 @@ export function useSimulation(): UseSimulationResult {
   const [perspective, setPerspectiveState] = useState<PerspectiveId>(
     DEFAULT_PERSPECTIVE,
   );
+  const [locale, setLocaleState] = useState<Locale>(() => readStoredLocale());
   const [activeScenarioId, setActiveScenarioId] =
     useState<ScenarioId>(DEFAULT_SCENARIO_ID);
   const [params, setParams] = useState<SimulationParams>(
@@ -85,6 +108,11 @@ export function useSimulation(): UseSimulationResult {
 
   paramsRef.current = params;
   runningRef.current = running;
+
+  // 语言只影响文案层：同步 <html lang> 与标题，不触碰 worker / 仿真 tick。
+  useEffect(() => {
+    applyDocumentLocale(locale);
+  }, [locale]);
 
   /** 把最近一帧的指标与事件写入 React state（由节流定时器触发）。 */
   const flushUi = useCallback((): void => {
@@ -171,6 +199,17 @@ export function useSimulation(): UseSimulationResult {
   /** 纯 UI 视角切换：绝不重置仿真，暂停时也立即更新双世界观文案。 */
   const setPerspective = useCallback((next: PerspectiveId): void => {
     setPerspectiveState(next);
+  }, []);
+
+  /** 纯 UI 语言切换：持久化偏好，绝不调用 client.reset()。 */
+  const setLocale = useCallback((next: Locale): void => {
+    setLocaleState(next);
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
+    } catch {
+      // 隐私模式忽略存储异常
+    }
+    applyDocumentLocale(next);
   }, []);
 
   const loadScenario = useCallback((id: ScenarioId): void => {
@@ -309,6 +348,7 @@ export function useSimulation(): UseSimulationResult {
 
   return {
     perspective,
+    locale,
     activeScenarioId,
     params,
     speed,
@@ -320,6 +360,7 @@ export function useSimulation(): UseSimulationResult {
     subscribeFrame,
     getLatestFrame,
     setPerspective,
+    setLocale,
     loadScenario,
     updateParam,
     togglePlay,

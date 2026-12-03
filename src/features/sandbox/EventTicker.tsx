@@ -1,4 +1,10 @@
-import type { MarketEvent, MarketEventKind, PerspectiveId } from '@/types';
+import type {
+  Locale,
+  MarketEvent,
+  MarketEventKind,
+  PerspectiveId,
+  UiCopy,
+} from '@/types';
 import { formatMarketEvent } from '@/scenarios';
 import { Badge } from '@/components/neobrutalism';
 import type { BadgeVariant } from '@/components/neobrutalism';
@@ -6,6 +12,8 @@ import type { BadgeVariant } from '@/components/neobrutalism';
 export interface EventTickerProps {
   events: MarketEvent[];
   perspective: PerspectiveId;
+  locale: Locale;
+  ui: UiCopy;
 }
 
 /** 事件类型 → 徽章色：红 = 熔断/枯竭，绿 = 修复/成交，蓝 = 外生价值冲击。 */
@@ -23,12 +31,17 @@ const EVENT_VARIANT: Record<MarketEventKind, BadgeVariant> = {
  * 单行事件播报条：只播最新 1 条关键微观事件。
  * 文案与色徽章都随 perspective 即时切换，不缓存上一视角的措辞。
  */
-export function EventTicker({ events, perspective }: EventTickerProps) {
+export function EventTicker({
+  events,
+  perspective,
+  locale,
+  ui,
+}: EventTickerProps) {
   const latest = events.length > 0 ? events[events.length - 1] : null;
 
   return (
     <section
-      aria-label="事件播报"
+      aria-label={ui.eventsSectionAria}
       aria-live="polite"
       className="flex min-h-9 items-center gap-2 overflow-hidden border-2 border-border rounded-base bg-secondary-background px-3 py-1.5 shadow-shadow"
     >
@@ -45,7 +58,7 @@ export function EventTicker({ events, perspective }: EventTickerProps) {
             T#{latest.tick}
           </Badge>
           <p className="min-w-0 truncate font-mono text-[11px] leading-none font-bold">
-            {formatMarketEvent(latest, perspective)}
+            {formatMarketEvent(latest, perspective, locale)}
           </p>
         </>
       ) : (
@@ -54,10 +67,10 @@ export function EventTicker({ events, perspective }: EventTickerProps) {
             variant="neutral"
             className="shrink-0 px-1.5 py-0 font-mono text-[10px] text-foreground/50"
           >
-            待命
+            {ui.eventPendingBadge}
           </Badge>
           <p className="min-w-0 truncate text-[11px] leading-none font-medium text-foreground/55">
-            暂无关键微观事件 · 拖动滑块或注入冲击，观察盘口与溢价的连锁反应
+            {ui.eventPendingHint}
           </p>
         </>
       )}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { PERSPECTIVES } from '@/scenarios';
+import { getPerspectiveCopy, getUiCopy } from '@/scenarios';
 import { useSimulation } from './useSimulation';
 import { HeaderBar } from './HeaderBar';
 import { ScenarioCards } from './ScenarioCards';
@@ -30,6 +30,7 @@ function shouldAutoOpenTour(): boolean {
 export function SandboxPage() {
   const {
     perspective,
+    locale,
     activeScenarioId,
     params,
     speed,
@@ -41,6 +42,7 @@ export function SandboxPage() {
     subscribeFrame,
     getLatestFrame,
     setPerspective,
+    setLocale,
     loadScenario,
     updateParam,
     togglePlay,
@@ -87,24 +89,30 @@ export function SandboxPage() {
     loadScenario('valve_lock');
   }, [markTourSeen, loadScenario]);
 
-  const copy = PERSPECTIVES[perspective];
+  const copy = getPerspectiveCopy(perspective, locale);
+  const ui = getUiCopy(locale);
 
   return (
     <div className="flex min-h-screen flex-col gap-2 bg-bg p-2.5 lg:h-screen lg:overflow-hidden">
       <HeaderBar
         perspective={perspective}
+        locale={locale}
         copy={copy}
+        ui={ui}
         onPerspectiveChange={setPerspective}
+        onLocaleChange={setLocale}
         onOpenGuide={handleOpenTour}
       />
 
       <ScenarioCards
         activeScenarioId={activeScenarioId}
         perspective={perspective}
+        locale={locale}
+        ui={ui}
         onSelect={loadScenario}
       />
 
-      <KpiStrip metrics={uiMetrics} copy={copy} />
+      <KpiStrip metrics={uiMetrics} copy={copy} ui={ui} />
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12">
         <div className="grid min-h-0 lg:col-span-8">
@@ -113,6 +121,7 @@ export function SandboxPage() {
             getLatestFrame={getLatestFrame}
             ghost={ghost}
             copy={copy}
+            ui={ui}
           />
         </div>
         <div className="grid min-h-0 lg:col-span-4">
@@ -120,6 +129,7 @@ export function SandboxPage() {
             subscribeFrame={subscribeFrame}
             getLatestFrame={getLatestFrame}
             copy={copy}
+            ui={ui}
           />
         </div>
       </div>
@@ -138,7 +148,12 @@ export function SandboxPage() {
         </div>
       ) : null}
 
-      <EventTicker events={recentEvents} perspective={perspective} />
+      <EventTicker
+        events={recentEvents}
+        perspective={perspective}
+        locale={locale}
+        ui={ui}
+      />
 
       <ControlDock
         params={params}
@@ -146,6 +161,7 @@ export function SandboxPage() {
         speed={speed}
         hasGhost={ghost !== null}
         copy={copy}
+        ui={ui}
         onParamChange={updateParam}
         onTogglePlay={togglePlay}
         onStepOnce={stepOnce}
@@ -159,6 +175,8 @@ export function SandboxPage() {
       <GuidedTour
         open={tourOpen}
         perspective={perspective}
+        locale={locale}
+        ui={ui}
         onClose={handleCloseTour}
         onStartValveExperiment={handleStartValveExperiment}
       />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { GhostSeries, PerspectiveCopy, RenderFrame } from '@/types';
+import type { GhostSeries, PerspectiveCopy, RenderFrame, UiCopy } from '@/types';
 import { PriceNavChartRenderer } from '@/render';
 import {
   Badge,
@@ -14,6 +14,7 @@ export interface ChartPanelProps {
   getLatestFrame: () => RenderFrame | null;
   ghost: GhostSeries | null;
   copy: PerspectiveCopy;
+  ui: UiCopy;
 }
 
 /**
@@ -27,6 +28,7 @@ export function ChartPanel({
   getLatestFrame,
   ghost,
   copy,
+  ui,
 }: ChartPanelProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -146,7 +148,7 @@ export function ChartPanel({
           {!hasFrame ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <span className="border-2 border-border rounded-base bg-main px-3 py-1.5 font-mono text-[11px] font-bold text-main-foreground shadow-shadow">
-                等待仿真帧…
+                {ui.waitingFrame}
               </span>
             </div>
           ) : null}
