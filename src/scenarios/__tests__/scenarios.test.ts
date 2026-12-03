@@ -12,6 +12,7 @@ const PERSPECTIVE_IDS: PerspectiveId[] = ['finance', 'game'];
 
 const EVENT_KINDS: MarketEventKind[] = [
   'ARB_QUOTA_DEPLETED',
+  'ARB_RESUMED',
   'ARB_EXECUTED',
   'MM_WITHDRAW',
   'MM_RECOVER',
@@ -63,7 +64,7 @@ describe('M4 双世界观词典', () => {
     }
   });
 
-  it('两个视角都覆盖全部 6 种 MarketEventKind', () => {
+  it('两个视角都覆盖全部 7 种 MarketEventKind', () => {
     for (const perspective of PERSPECTIVE_IDS) {
       const eventTexts = PERSPECTIVES[perspective].events;
       expect(Object.keys(eventTexts).sort()).toEqual([...EVENT_KINDS].sort());
@@ -81,7 +82,7 @@ describe('M4 双世界观词典', () => {
 });
 
 describe('M4 formatMarketEvent', () => {
-  it('6 种事件在双视角下均包含 tick 编号且文案不同', () => {
+  it('7 种事件在双视角下均包含 tick 编号且文案不同', () => {
     for (const kind of EVENT_KINDS) {
       const event = makeEvent(kind);
       const financeText = formatMarketEvent(event, 'finance');

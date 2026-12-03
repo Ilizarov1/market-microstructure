@@ -11,6 +11,7 @@ export interface EventTickerProps {
 /** 事件类型 → 徽章色：红 = 熔断/枯竭，绿 = 修复/成交，蓝 = 外生价值冲击。 */
 const EVENT_VARIANT: Record<MarketEventKind, BadgeVariant> = {
   ARB_QUOTA_DEPLETED: 'red',
+  ARB_RESUMED: 'green',
   ARB_EXECUTED: 'green',
   MM_WITHDRAW: 'red',
   MM_RECOVER: 'green',

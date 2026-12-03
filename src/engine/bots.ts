@@ -6,7 +6,7 @@ import type { SeededRng } from './prng';
 const MM_MAX_INVENTORY = 32;
 const MM_INVENTORY_HARD_CAP = 48;
 const MM_COOLDOWN_TICKS = 12;
-const MM_WITHDRAW_TOXICITY = 0.72;
+const MM_WITHDRAW_TOXICITY = 0.65;
 const MM_RECOVERY_GRACE_TICKS = 8;
 const MM_UNWIND_PER_TICK = 3;
 const MM_MAX_EMA_VOL = 4;
@@ -80,6 +80,7 @@ export class MarketMakerBot {
 
   private lastTradePrice = INITIAL_PRICE_TICK;
   private recoveryGraceTicks = 0;
+  private signedFlowEma = 0;
 
   onTrades(trades: Trade[]): void {
     let buyAggression = 0;
@@ -102,11 +103,18 @@ export class MarketMakerBot {
     }
 
     const totalAggression = buyAggression + sellAggression;
-    const imbalance =
-      totalAggression > 0 ? Math.abs(buyAggression - sellAggression) / totalAggression : 0;
+    const signedImbalance =
+      totalAggression > 0 ? (buyAggression - sellAggression) / totalAggression : 0;
 
-    // 单边毒性订单流推高 toxicity，平静 tick 按 0.90 自然衰减。
-    this.toxicity = clamp(0.9 * this.toxicity + 0.1 * imbalance, 0, 1);
+    // 先对带符号订单流做 EMA 平滑，再取绝对值：
+    // 正常小额交替买卖正负抵消；大额持续单边扫货/砸盘（如知情流或套利砸盘）快速推高 toxicity。
+    const alpha = totalAggression >= 4 ? 0.28 : 0.12;
+    this.signedFlowEma = clamp(
+      (1 - alpha) * this.signedFlowEma + alpha * signedImbalance,
+      -1,
+      1,
+    );
+    this.toxicity = Math.abs(this.signedFlowEma);
 
     const priceMove = trades.length > 0 ? Math.abs(lastPrice - this.lastTradePrice) : 0;
     this.lastTradePrice = lastPrice;
@@ -189,6 +197,7 @@ export class MarketMakerBot {
     this.lastRefTick = INITIAL_PRICE_TICK;
     this.lastTradePrice = INITIAL_PRICE_TICK;
     this.recoveryGraceTicks = 0;
+    this.signedFlowEma = 0;
   }
 
   private refreshQuotes(book: LimitOrderBook, params: SimulationParams, tick: number): Trade[] {

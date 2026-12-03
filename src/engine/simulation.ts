@@ -138,10 +138,25 @@ export class Simulation {
     };
   }
 
-  /** 热更新参数；套利额度变化会立即同步到套利阀门。 */
+  /** 热更新参数；套利阀门从锁死重新打开时，播报 ARB_RESUMED 事件。 */
   updateParams(partial: Partial<SimulationParams>): void {
+    const wasLocked =
+      !this.params.arbInfinite && this.arbBot.getState().quotaRemaining <= 0;
     this.applyParams(partial);
     this.arbBot.syncValve(this.params.arbValve, this.params.arbInfinite);
+    const isNowOpen =
+      this.params.arbInfinite || this.arbBot.getState().quotaRemaining > 0;
+
+    if (this.tick > 0 && wasLocked && isNowOpen) {
+      this.pendingEvents.push(
+        this.createEvent(
+          'ARB_RESUMED',
+          this.tick,
+          this.lastPriceTick,
+          this.valueProcess.getValue(),
+        ),
+      );
+    }
     this.metrics = this.buildMetrics(this.book.getSnapshot());
   }
 

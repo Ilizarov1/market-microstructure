@@ -35,6 +35,7 @@ const GRID_ROWS = 4;
 const GRID_COLUMNS = 6;
 const EVENT_KINDS: readonly MarketEventKind[] = [
   'ARB_QUOTA_DEPLETED',
+  'ARB_RESUMED',
   'MM_WITHDRAW',
   'VALUE_SHOCK',
 ];
@@ -521,13 +522,16 @@ export class PriceNavChartRenderer {
       const signY = plot.top + 6 + rowIndex * (signHeight + 6);
 
       const isQuota = event.kind === 'ARB_QUOTA_DEPLETED';
+      const isResumed = event.kind === 'ARB_RESUMED';
       const isShock = event.kind === 'VALUE_SHOCK';
       const fillBg = isQuota
         ? CANVAS_THEME.highlightYellow
-        : isShock
-          ? CANVAS_THEME.navLine
-          : CANVAS_THEME.askMm;
-      const textFg = isQuota ? CANVAS_THEME.border : '#FFFFFF';
+        : isResumed
+          ? CANVAS_THEME.bidMm
+          : isShock
+            ? CANVAS_THEME.navLine
+            : CANVAS_THEME.askMm;
+      const textFg = isQuota || isResumed ? CANVAS_THEME.border : '#FFFFFF';
 
       // 硬偏移阴影（Neobrutalism 质感）
       ctx.fillStyle = CANVAS_THEME.border;

@@ -51,6 +51,8 @@ export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
     events: {
       ARB_QUOTA_DEPLETED:
         'AP 套利额度（QDII 外汇额度）耗尽！暂停申购，ETF 退化为封闭式基金',
+      ARB_RESUMED:
+        'AP 套利额度（QDII 外汇额度）恢复！套利机构重新进场平抑溢价',
       ARB_EXECUTED:
         'AP 申赎套利成交，场内价格被拉回净值走廊',
       MM_WITHDRAW:
@@ -64,6 +66,7 @@ export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
     },
     eventBadges: {
       ARB_QUOTA_DEPLETED: '额度耗尽!',
+      ARB_RESUMED: '套利重启!',
       MM_WITHDRAW: '做市商撤单!',
       VALUE_SHOCK: '外盘跳变!',
     },
@@ -126,6 +129,8 @@ export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
     events: {
       ARB_QUOTA_DEPLETED:
         '官方每日限购已售罄！没人能原价进货平抑，拍卖行价格彻底失控',
+      ARB_RESUMED:
+        '官方商城限购补货恢复！倒爷重新原价进货砸盘压回高价',
       ARB_EXECUTED:
         '倒爷从官方商城进货砸盘，拍卖行高价被压回指导价附近',
       MM_WITHDRAW:
@@ -139,6 +144,7 @@ export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
     },
     eventBadges: {
       ARB_QUOTA_DEPLETED: '限购售罄!',
+      ARB_RESUMED: '补货恢复!',
       MM_WITHDRAW: '倒爷撤单!',
       VALUE_SHOCK: '版本泄密!',
     },

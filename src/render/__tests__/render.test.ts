@@ -252,6 +252,7 @@ const COPY: PerspectiveCopy = {
   actions: { shockUp: '向上冲击', shockDown: '向下冲击' },
   events: {
     ARB_QUOTA_DEPLETED: '套利额度归零',
+    ARB_RESUMED: '套利重启',
     ARB_EXECUTED: '套利成交',
     MM_WITHDRAW: '做市商已撤单 / 流动性抽空',
     MM_RECOVER: '做市商回归',

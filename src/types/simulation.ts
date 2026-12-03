@@ -45,6 +45,7 @@ export interface BookSnapshot {
 
 export type MarketEventKind =
   | 'ARB_QUOTA_DEPLETED'
+  | 'ARB_RESUMED'
   | 'ARB_EXECUTED'
   | 'MM_WITHDRAW'
   | 'MM_RECOVER'

@@ -188,4 +188,37 @@ describe('Simulation（M2b 主仿真器）', () => {
     expect(resetResult.book.bestBidTick).not.toBeNull();
     expect(resetResult.book.bestAskTick).not.toBeNull();
   });
+
+  it('套利额度归零后重新调大时，播报 ARB_RESUMED 事件，且正常起步不误触发撤单', () => {
+    const sim = new Simulation({
+      arbValve: 18,
+      arbInfinite: false,
+      feeRate: 0.002,
+      informedRatio: 0.06,
+      buyBias: 0.66,
+      seed: 101,
+    });
+
+    let earlyWithdraws = 0;
+    let depleted = false;
+    for (let i = 0; i < 160; i += 1) {
+      const res = sim.step();
+      if (i < 25 && res.events.some((e) => e.kind === 'MM_WITHDRAW')) {
+        earlyWithdraws += 1;
+      }
+      if (res.events.some((e) => e.kind === 'ARB_QUOTA_DEPLETED')) {
+        depleted = true;
+        break;
+      }
+    }
+
+    expect(earlyWithdraws).toBe(0);
+    expect(depleted).toBe(true);
+    expect(sim.getMetrics().arbQuotaRemaining).toBe(0);
+
+    // 重新调大套利额度后，下一步必须播报 ARB_RESUMED
+    sim.updateParams({ arbValve: 60, arbInfinite: false });
+    const nextRes = sim.step();
+    expect(nextRes.events.some((e) => e.kind === 'ARB_RESUMED')).toBe(true);
+  });
 });
