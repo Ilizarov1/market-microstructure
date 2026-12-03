@@ -92,7 +92,7 @@ function buildSteps(perspective: PerspectiveId): TourStep[] {
         {
           colorClass: 'bg-accent-green',
           text: isFinance
-            ? 'AP 外汇套利额度（QDII 换汇配额）：机构按净值原价进货压回高价的配额；归零变红 = 暂停申购断供，再高溢价也没人压得住'
+            ? 'AP 套利额度（QDII 外汇额度）：有额度时机构可按净值原价进货压回高价；归零变红 = 暂停申购断供，再高溢价也没人压得住'
             : '商城限购补货量：归零变红 = 官方限购卖光，拍卖行黄牛价再高也没人能压住',
         },
       ],
@@ -106,7 +106,7 @@ function buildSteps(perspective: PerspectiveId): TourStep[] {
         {
           colorClass: 'bg-accent-green',
           text: isFinance
-            ? '滑块 1（套利额度）：拉到 0，立刻亲眼看 ETF 溢价火箭起飞'
+            ? '滑块 1 — AP 套利额度（QDII 外汇额度）：拉到 0，立刻亲眼看 ETF 溢价火箭起飞'
             : '滑块 1（限购补货额度）：拉到 0，立刻亲眼看拍卖行物价彻底起飞',
         },
         {

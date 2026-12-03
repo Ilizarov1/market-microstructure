@@ -20,7 +20,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
       finance: {
         name: '阀门锁死',
         badge: '限量额度',
-        summary: '先给 18 点 AP 额度，看它打光后溢价如何瞬间炸开。',
+        summary: '先给 18 点 AP 套利额度（QDII 外汇额度），看它打光后溢价如何瞬间炸开。',
         watchFor: '盯住溢价率：额度归零后，场内价会甩开净值不再回头。',
       },
       game: {
