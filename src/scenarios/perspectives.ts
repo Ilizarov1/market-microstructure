@@ -4,7 +4,7 @@ import { PRICE_SCALE, type MarketEvent } from '../types/simulation';
 /**
  * 双世界观词典：同一套微观结构机制，两套完全不同的行业隐喻。
  * finance = 标普/纳指 QDII ETF 场内盘口与 AP 申赎套利
- * game     = EVE 吉他 4-4 交易行与跨区搬砖商
+ * game     = 经典网游拍卖行（如魔兽 / 冒险岛 / DNF 热门强化石）与官方限购补货
  */
 export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
   finance: {
@@ -84,77 +84,77 @@ export const PERSPECTIVES: Record<PerspectiveId, PerspectiveCopy> = {
   },
   game: {
     id: 'game',
-    switchLabel: '游戏交易行',
-    appTitle: 'EVE 吉他 4-4 交易行微观结构沙盒',
-    appSubtitle: '为什么星门航道一封锁，前线交易行就会脱锚炸价？',
-    priceSeriesLabel: '交易行成交价',
-    navSeriesLabel: '版本补丁真实估值',
-    corridorLabel: '跨区搬砖利润走廊',
+    switchLabel: '网游拍卖行',
+    appTitle: '网游拍卖行微观结构沙盒',
+    appSubtitle: '为什么官方商城限购一卖光，拍卖行「强化石」价格就会彻底失控？',
+    priceSeriesLabel: '拍卖行成交价',
+    navSeriesLabel: '官方商城指导价',
+    corridorLabel: '倒爷无利搬砖区',
     ghostLabel: '同种子残影对照',
-    orderBookTitle: '吉他 4-4 全玩家挂单簿',
-    bidLabel: '收购单',
+    orderBookTitle: '拍卖行实时挂单',
+    bidLabel: '求购单',
     askLabel: '出售单',
-    mmLegend: '囤货大商挂单',
-    otherLegend: '散人 / 搬砖商挂单',
+    mmLegend: '拍卖行倒爷挂单',
+    otherLegend: '普通玩家挂单',
     kpi: {
-      premium: '实时溢价率',
-      spread: '收售差价',
-      inventory: '大商囤货库存',
-      arbValve: '星门航道运力',
-      feeSink: '交易行税累计 Sink',
+      premium: '黄牛溢价率',
+      spread: '买卖价差',
+      inventory: '倒爷压货量',
+      arbValve: '商城限购补货量',
+      feeSink: '拍卖行税回收金币',
     },
     sliders: {
       arbValve: {
-        label: '星门航道运力额度',
-        hint: '运力耗尽时搬砖商断供，溢价再高也没人跨区平抑',
-        infiniteText: '∞ 航道畅通',
-        lockedText: '航道封锁',
+        label: '官方限购补货额度',
+        hint: '只要商城还能原价买来倒卖，拍卖行就涨不上去；一旦售罄，黄牛价立刻起飞',
+        infiniteText: '∞ 商城无限卖',
+        lockedText: '限购已售罄',
       },
       feeRate: {
-        label: '交易行税 / 摩擦',
-        hint: '税越高搬砖走廊越宽；暗黑 3 零摩擦拍卖行通缩，流放之路高摩擦稳住经济',
+        label: '拍卖行手续费（税）',
+        hint: '手续费越高，倒爷来回倒手成本越大，价格容忍区间越宽，也能回收更多金币',
       },
       informedRatio: {
-        label: '内幕消息党占比',
-        hint: '内幕党越多，囤货大商被割得越狠，收售差价越宽',
+        label: '测试服泄密党占比',
+        hint: '提前知道下周版本加强/削弱的玩家越多，倒爷被割得越狠，差价拉得越宽',
       },
     },
     actions: {
-      shockUp: '补丁史诗加强 +3.5%',
-      shockDown: '补丁大削弱 -3.5%',
+      shockUp: '测试服大加强 +3.5%',
+      shockDown: '测试服大削弱 -3.5%',
     },
     events: {
       ARB_QUOTA_DEPLETED:
-        '星门航道运力耗尽！搬砖商断供，前线交易行彻底脱锚',
+        '官方每日限购已售罄！没人能原价进货平抑，拍卖行价格彻底失控',
       ARB_EXECUTED:
-        '跨区搬砖成交，前线价格被拉回估值走廊',
+        '倒爷从官方商城进货砸盘，拍卖行高价被压回指导价附近',
       MM_WITHDRAW:
-        '囤货大商库存爆仓，撤单离场，盘口瞬间抽空',
+        '拍卖行倒爷压货爆仓，恐慌撤单跑路，挂单瞬间被抽空',
       MM_RECOVER:
-        '囤货大商重返交易行，收售双边报价恢复',
+        '拍卖行倒爷重新上架，买卖挂单恢复正常',
       VALUE_SHOCK:
-        '版本补丁估值跳变，装备真实价值瞬间重定价',
+        '测试服补丁消息流出，强化石真实价值瞬间重估',
       LIQUIDITY_EXHAUSTED:
-        '交易行收购单被吃穿，流动性彻底枯竭',
+        '拍卖行求购单被砸穿，暂时无人接盘',
     },
     eventBadges: {
-      ARB_QUOTA_DEPLETED: '航道断供!',
-      MM_WITHDRAW: '大商撤单!',
-      VALUE_SHOCK: '补丁跳变!',
+      ARB_QUOTA_DEPLETED: '限购售罄!',
+      MM_WITHDRAW: '倒爷撤单!',
+      VALUE_SHOCK: '版本泄密!',
     },
     chartHints: {
-      price: '黑线=交易行价 · 蓝虚线=补丁真实值 · 冒红=溢价虚高',
-      orderBook: '上红出售 / 下绿收购 · 深色是囤货大商挂单',
+      price: '黑线=拍卖行价 · 蓝虚线=官方原价 · 冒红=黄牛溢价买贵了',
+      orderBook: '上红出售 / 下绿求购 · 深色是倒爷撑起的挂单',
     },
     kpiHelp: {
       premium:
-        '前线交易行价格高出真实补丁估值的百分比。超过 ±1.5% 变红，说明搬砖商已经拉不住虚高价格了。',
+        '拍卖行价格比官方原价/真实价值贵了多少。超过 ±1.5% 变红，说明黄牛已经把价格炒脱锚了。',
       spread:
-        '最低出售价与最高收购价的差价。下方累计 Sink 是交易行税从游戏世界永久回收的金币总量。',
+        '最低一口价出售与最高求购价的差额。下方是拍卖行手续费从全服永久回收的金币总量。',
       inventory:
-        '囤货大商手里的净压货量。冲向红线(±32)时大商怕版本崩盘会直接撤单跑路，引发盘口闪崩。',
+        '拍卖行倒爷手里压着的净存货。冲向红线(±32)时倒爷怕版本削弱砸手里，会直接撤单跑路引发闪崩。',
       arbValve:
-        '跨星域运货的剩余航道运力。运力归零变红即航道封锁，前线交易行价格彻底脱锚。',
+        '官方商城/NPC 今日剩余可原价购买的补货额度。归零变红=限购售罄，拍卖行价格再高也没人能平抑。',
     },
   },
 };

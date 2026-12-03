@@ -26,19 +26,19 @@ function buildSteps(perspective: PerspectiveId): TourStep[] {
       badge: '第 1 / 4 步 · 看主图',
       title: isFinance
         ? '左图：看「市场价」有没有甩开「真实净值」'
-        : '左图：看「交易行价」有没有甩开「补丁真实值」',
+        : '左图：看「拍卖行价」有没有甩开「官方原价」',
       bullets: [
         {
           colorClass: 'bg-foreground',
           text: isFinance
             ? '黑色实线 = 场内此刻真金白银的成交价'
-            : '黑色实线 = 前线交易行此刻的成交价',
+            : '黑色实线 = 拍卖行此刻玩家的真实成交价',
         },
         {
           colorClass: 'bg-accent-blue',
           text: isFinance
             ? '蓝色虚线 = 资产真实的“锚”（外部净值 NAV）'
-            : '蓝色虚线 = 装备真实的“锚”（版本补丁真实估值）',
+            : '蓝色虚线 = 道具真实的“锚”（官方商城原价 / 真实估值）',
         },
         {
           colorClass: 'bg-accent-red',
@@ -53,23 +53,23 @@ function buildSteps(perspective: PerspectiveId): TourStep[] {
       badge: '第 2 / 4 步 · 看盘口',
       title: isFinance
         ? '右图：看买卖挂单和「闪崩」前兆'
-        : '右图：看全玩家挂单和「盘口抽空」前兆',
+        : '右图：看拍卖行挂单和「砸盘闪崩」前兆',
       bullets: [
         {
           colorClass: 'bg-accent-red',
           text: isFinance
             ? '上半区红条 = 卖盘挂单（有人想卖），深红是做市商挂的'
-            : '上半区红条 = 出售单，深红是囤货大商撑起的流动性',
+            : '上半区红条 = 出售单，深红是拍卖行倒爷挂的货',
         },
         {
           colorClass: 'bg-accent-green',
           text: isFinance
             ? '下半区绿条 = 买盘挂单（有人想买），深绿是做市商挂的'
-            : '下半区绿条 = 收购单，深绿是囤货大商挂的收购盘',
+            : '下半区绿条 = 求购单，深绿是倒爷挂的托底收购盘',
         },
         {
           colorClass: 'bg-main',
-          text: '中间黄条是买卖价差；一旦变红闪烁「撤单」，说明做市商吓跑了，盘口会被瞬间砸穿！',
+          text: '中间黄条是买卖价差；一旦变红闪烁「撤单」，说明做市商/倒爷吓跑了，盘口会被瞬间砸穿！',
         },
       ],
       takeaway: '盘口柱子越厚，价格越稳；柱子一空，几笔小单就能砸出闪崩针尖。',
@@ -87,13 +87,13 @@ function buildSteps(perspective: PerspectiveId): TourStep[] {
           colorClass: 'bg-main',
           text: isFinance
             ? '做市商库存：进度条冲向两端红线(±32)就会触发风控撤单'
-            : '大商囤货库存：冲向两端红线(±32)大商怕亏爆就会撤单跑路',
+            : '倒爷压货量：冲向两端红线(±32)倒爷怕版本削弱砸手里，会直接撤单跑路',
         },
         {
           colorClass: 'bg-accent-green',
           text: isFinance
             ? 'AP 套利额度：归零变红 = QDII 限额锁死，再高溢价也没人能平抑'
-            : '星门航道运力：归零变红 = 航道封锁，搬砖商彻底断供',
+            : '商城限购补货量：归零变红 = 官方限购卖光，拍卖行黄牛价再高也没人能压住',
         },
       ],
       takeaway: '任意一张卡片右上角都有「?」图标，随时悬停或点击即可看人话解释。',
@@ -107,7 +107,7 @@ function buildSteps(perspective: PerspectiveId): TourStep[] {
           colorClass: 'bg-accent-green',
           text: isFinance
             ? '滑块 1（套利额度）：拉到 0，立刻亲眼看 ETF 溢价火箭起飞'
-            : '滑块 1（航道运力）：拉到 0，立刻亲眼看前线交易行价格飞天',
+            : '滑块 1（限购补货额度）：拉到 0，立刻亲眼看拍卖行物价彻底起飞',
         },
         {
           colorClass: 'bg-accent-violet',
